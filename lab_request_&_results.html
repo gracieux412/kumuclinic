@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ClinicFlow - Lab Test Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2A64F5",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "success": "#28A745",
+                        "warning": "#FFC107",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#0d141b] dark:text-gray-200">
+<div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-700 px-6 md:px-10 py-3 bg-white dark:bg-background-dark sticky top-0 z-10">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-primary">
+<div class="size-6">
+<svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6_319)">
+<path d="M8.57829 8.57829C5.52816 11.6284 3.451 15.5145 2.60947 19.7452C1.76794 23.9758 2.19984 28.361 3.85056 32.3462C5.50128 36.3314 8.29667 39.7376 11.8832 42.134C15.4698 44.5305 19.6865 45.8096 24 45.8096C28.3135 45.8096 32.5302 44.5305 36.1168 42.134C39.7033 39.7375 42.4987 36.3314 44.1494 32.3462C45.8002 28.361 46.2321 23.9758 45.3905 19.7452C44.549 15.5145 42.4718 11.6284 39.4217 8.57829L24 24L8.57829 8.57829Z" fill="currentColor"></path>
+</g>
+<defs>
+<clipPath id="clip0_6_319">
+<rect fill="white" height="48" width="48"></rect>
+</clipPath>
+</defs>
+</svg>
+</div>
+<h2 class="text-[#0d141b] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">ClinicFlow</h2>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-[#0d141b] dark:text-gray-300 text-sm font-medium leading-normal" href="#">Dashboard</a>
+<a class="text-primary text-sm font-bold leading-normal" href="#">Patients</a>
+<a class="text-[#0d141b] dark:text-gray-300 text-sm font-medium leading-normal" href="#">Appointments</a>
+<a class="text-[#0d141b] dark:text-gray-300 text-sm font-medium leading-normal" href="#">Billing</a>
+</div>
+</div>
+<div class="flex flex-1 justify-end gap-4 md:gap-6">
+<label class="hidden md:flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full">
+<div class="text-[#4c739a] flex border-none bg-gray-100 dark:bg-gray-800 items-center justify-center pl-3 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined text-xl">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-0 border-none bg-gray-100 dark:bg-gray-800 focus:border-none h-full placeholder:text-[#6C757D] dark:placeholder:text-gray-400 px-4 rounded-l-none border-l-0 pl-2 text-sm font-normal leading-normal" placeholder="Search" value=""/>
+</div>
+</label>
+<div class="flex gap-2">
+<button class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 bg-gray-100 dark:bg-gray-800 text-[#0d141b] dark:text-gray-300 gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 bg-gray-100 dark:bg-gray-800 text-[#0d141b] dark:text-gray-300 gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="User avatar image of a smiling woman" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCsz6YvAKIIEYo-51BZ_aXxymIalZ9IbrW-n9lY6yaDpF8H_GZwKYcqP58rZlPlAtCriSKi4lY4lX4qN6wyEyLHPxfs2DsPIADEZDLeQAYpIAlHr_ZZa_iiDZlAzbiiP2H381gvzx4wT0ycuA54ISV7cuNLXJvGrxSp8DPMKqyWq6Fwikdj40MlpWDMV3yH51mc4TAvwtee3Z39yrXK2khldjyskRXnd9DDRIVC_1qPeSI2Pr3iRYkiVpJc9nihLef1bv3mqg17QPs");'></div>
+</div>
+</header>
+<main class="layout-container flex h-full grow flex-col">
+<div class="px-6 md:px-10 flex flex-1 justify-center py-5">
+<div class="layout-content-container flex flex-col w-full">
+<div class="flex p-4 @container border-b border-gray-200 dark:border-gray-700 pb-5 mb-5">
+<div class="flex w-full flex-col gap-4 @[520px]:flex-row @[520px]:justify-between @[520px]:items-center">
+<div class="flex gap-5">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-24 w-24 md:h-28 md:w-28 flex-shrink-0" data-alt="Profile picture of Jane Doe" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBH54zGf4L262kFhwHHFdbwmlAniSGAeVfyLl6Baf8H6NbaU4mDXqCfJzdoFOueEfTJlj6SZl0rDRF7yM5PvUjOGfDphjgXAFk75zrMASPc_dOsn1fp7qzyKLwkBWbCOlbYmjvKgB--b9N5B_hAcracBf6byOOCH87GGAu_0lCvink_tOLsTKHAbWTn9KappgmVbcDyJpxmhU8D10MeFE31I6prKMRQO9kZUgdzm63OCBNwgIcgO3P2azjb0K-3hQApVgHYE2r5n_w");'></div>
+<div class="flex flex-col justify-center">
+<p class="text-[#0d141b] dark:text-white text-2xl md:text-3xl font-bold leading-tight tracking-[-0.015em]">Jane Doe</p>
+<p class="text-[#6C757D] dark:text-gray-400 text-sm font-normal leading-normal pt-1">Patient ID: 789123</p>
+<p class="text-[#6C757D] dark:text-gray-400 text-sm font-normal leading-normal">DOB: 04/16/1985</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pb-3 px-4">
+<div class="flex border-b border-[#cfdbe7] dark:border-gray-700 gap-8">
+<a class="flex flex-col items-center justify-center border-b-2 border-b-primary text-primary pb-3" href="#">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Lab Tests</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-b-transparent text-[#6C757D] dark:text-gray-400 pb-3 hover:border-b-gray-400 dark:hover:border-b-gray-500" href="#">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Patient History</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-b-transparent text-[#6C757D] dark:text-gray-400 pb-3 hover:border-b-gray-400 dark:hover:border-b-gray-500" href="#">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Profile Details</p>
+</a>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 p-4">
+<div class="lg:col-span-1 flex flex-col gap-6">
+<h2 class="text-[#0d141b] dark:text-white text-xl font-bold leading-tight tracking-[-0.015em]">Request Lab Tests</h2>
+<div class="py-1">
+<label class="flex flex-col min-w-40 h-11 w-full">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full">
+<div class="text-[#6C757D] flex border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 items-center justify-center pl-4 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined text-xl">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-1 focus:ring-primary border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:border-primary h-full placeholder:text-[#6C757D] dark:placeholder:text-gray-400 px-4 rounded-l-none border-l-0 pl-2 text-sm font-normal leading-normal" placeholder="Search available tests..." value=""/>
+</div>
+</label>
+</div>
+<div class="space-y-4">
+<details class="group bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700" open="">
+<summary class="flex cursor-pointer items-center justify-between list-none">
+<span class="font-bold text-base text-[#0d141b] dark:text-white">Hematology</span>
+<span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="mt-4 space-y-3">
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Complete Blood Count (CBC)</label>
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Prothrombin Time (PT)</label>
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Hemoglobin A1c (HbA1c)</label>
+</div>
+</details>
+<details class="group bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+<summary class="flex cursor-pointer items-center justify-between list-none">
+<span class="font-bold text-base text-[#0d141b] dark:text-white">Chemistry</span>
+<span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="mt-4 space-y-3">
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Basic Metabolic Panel (BMP)</label>
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Lipid Panel</label>
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Liver Function Tests (LFTs)</label>
+</div>
+</details>
+<details class="group bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+<summary class="flex cursor-pointer items-center justify-between list-none">
+<span class="font-bold text-base text-[#0d141b] dark:text-white">Microbiology</span>
+<span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="mt-4 space-y-3">
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Urinalysis</label>
+<label class="flex items-center gap-3 text-sm text-[#0d141b] dark:text-gray-300"><input class="form-checkbox rounded text-primary focus:ring-primary/50" type="checkbox"/> Throat Culture</label>
+</div>
+</details>
+</div>
+<div class="mt-2">
+<label class="block text-sm font-bold text-[#0d141b] dark:text-white mb-2" for="doctors-notes">Notes for Lab</label>
+<textarea class="form-textarea w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm focus:border-primary focus:ring-primary/50 dark:text-white dark:placeholder:text-gray-400" id="doctors-notes" placeholder="Add special instructions or clinical context..." rows="4"></textarea>
+</div>
+<button id="submitLabRequest" class="w-full flex cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 bg-primary text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined">send</span>
+<span>Submit Request</span>
+</button>
+</div>
+<div class="lg:col-span-2 flex flex-col gap-4">
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+<h2 class="text-[#0d141b] dark:text-white text-xl font-bold leading-tight tracking-[-0.015em]">Test History &amp; Results</h2>
+<div class="flex items-center gap-2">
+<label class="text-sm font-medium text-[#6C757D] dark:text-gray-400" for="filter-status">Filter by:</label>
+<select class="form-select rounded-lg h-10 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm focus:border-primary focus:ring-primary/50 text-[#0d141b] dark:text-white" id="filter-status">
+<option>All Statuses</option>
+<option>Completed</option>
+<option>In Progress</option>
+<option>Pending</option>
+<option>Canceled</option>
+</select>
+</div>
+</div>
+<div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
+<table class="w-full text-left text-sm">
+<thead class="bg-gray-50 dark:bg-gray-900/50 text-xs text-[#6C757D] dark:text-gray-400 uppercase tracking-wider">
+<tr>
+<th class="px-6 py-3 font-medium" scope="col">Test Name</th>
+<th class="px-6 py-3 font-medium" scope="col">Order Date</th>
+<th class="px-6 py-3 font-medium" scope="col">Status</th>
+<th class="px-6 py-3 font-medium text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+<td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white whitespace-nowrap">Complete Blood Count (CBC)</td>
+<td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">2023-10-26</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-success/20 text-success">Completed</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="font-bold text-primary hover:underline text-sm flex items-center gap-1 justify-end">
+<span class="material-symbols-outlined text-base">visibility</span>
+<span>View Results</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+<td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white whitespace-nowrap">Lipid Panel</td>
+<td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">2023-10-26</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-success/20 text-success">Completed</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="font-bold text-primary hover:underline text-sm flex items-center gap-1 justify-end">
+<span class="material-symbols-outlined text-base">visibility</span>
+<span>View Results</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+<td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white whitespace-nowrap">Basic Metabolic Panel (BMP)</td>
+<td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">2024-03-12</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning/20 text-yellow-800 dark:text-yellow-300">In Progress</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Pending</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+<td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white whitespace-nowrap">Urinalysis</td>
+<td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">2024-03-15</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-300">Pending</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="font-medium text-red-600 hover:underline text-sm">Cancel</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+<td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white whitespace-nowrap">Hemoglobin A1c (HbA1c)</td>
+<td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">2023-08-01</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300">Canceled</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Details</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+let currentPatientId = null;
+let isLabTechnician = false;
+
+// Check if this is lab technician view or doctor view
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    currentPatientId = urlParams.get('patientId');
+    isLabTechnician = !currentPatientId; // If no patientId, assume lab technician view
+    
+    if (isLabTechnician) {
+        loadPendingLabRequests();
+    } else {
+        loadPatientLabHistory();
+        setupLabRequestForm();
+    }
+});
+
+// Setup lab request form (doctor view)
+function setupLabRequestForm() {
+    if (!currentPatientId) return;
+    
+    const patient = app.getPatientById(currentPatientId);
+    if (patient) {
+        // Update patient info display
+        const patientNameEl = document.querySelector('p.text-2xl');
+        if (patientNameEl) {
+            patientNameEl.textContent = `${patient.firstName} ${patient.lastName}`;
+        }
+    }
+    
+    document.getElementById('submitLabRequest').addEventListener('click', function() {
+        const selectedTests = [];
+        document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+            selectedTests.push(cb.parentElement.textContent.trim());
+        });
+        
+        if (selectedTests.length === 0) {
+            showNotification('Please select at least one test', 'error');
+            return;
+        }
+        
+        const notes = document.getElementById('doctors-notes').value;
+        
+        // Create lab request
+        const request = app.createLabRequest(currentPatientId, selectedTests, notes);
+        
+        // Create notification
+        app.createNotification(`Lab request submitted: ${selectedTests.join(', ')}`, 'info');
+        
+        showNotification('Lab request submitted successfully!', 'success');
+        
+        // Clear form
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.getElementById('doctors-notes').value = '';
+        
+        // Reload history
+        setTimeout(() => {
+            loadPatientLabHistory();
+        }, 500);
+    });
+}
+
+// Load patient lab history (doctor view)
+function loadPatientLabHistory() {
+    if (!currentPatientId) return;
+    
+    const requests = app.getLabRequestsByPatient(currentPatientId);
+    const tbody = document.querySelector('tbody');
+    
+    if (requests.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No lab requests yet</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = requests.map(req => {
+        const statusClass = req.status === 'completed' ? 'bg-success/20 text-success' :
+                           req.status === 'pending' ? 'bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-300' :
+                           'bg-warning/20 text-yellow-800 dark:text-yellow-300';
+        
+        return `
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white">${req.tests.join(', ')}</td>
+                <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${app.formatDateShort(req.requestedAt)}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">${req.status}</span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                    ${req.status === 'completed' ? 
+                        `<button onclick="viewResults('${req.id}')" class="font-bold text-primary hover:underline text-sm flex items-center gap-1 justify-end">
+                            <span class="material-symbols-outlined text-base">visibility</span>
+                            <span>View Results</span>
+                        </button>` :
+                        req.status === 'pending' ?
+                        `<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Pending</button>` :
+                        `<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Details</button>`
+                    }
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// View results
+function viewResults(requestId) {
+    const request = app.getLabRequests().find(r => r.id === requestId);
+    if (request && request.results) {
+        alert('Lab Results:\n\n' + JSON.stringify(request.results, null, 2));
+    }
+}
+
+// Load pending lab requests (lab technician view)
+function loadPendingLabRequests() {
+    const requests = app.getLabRequests();
+    const pendingRequests = requests.filter(r => r.status === 'pending');
+    
+    // Update the page to show pending requests for lab technician
+    const container = document.querySelector('.lg:col-span-2');
+    if (container) {
+        container.innerHTML = `
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                <h2 class="text-[#0d141b] dark:text-white text-xl font-bold">Pending Lab Requests</h2>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 dark:bg-gray-900/50 text-xs text-[#6C757D] dark:text-gray-400 uppercase tracking-wider">
+                        <tr>
+                            <th class="px-6 py-3 font-medium" scope="col">Patient</th>
+                            <th class="px-6 py-3 font-medium" scope="col">Tests</th>
+                            <th class="px-6 py-3 font-medium" scope="col">Requested</th>
+                            <th class="px-6 py-3 font-medium text-right" scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        ${pendingRequests.length === 0 ? 
+                            '<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No pending requests</td></tr>' :
+                            pendingRequests.map(req => {
+                                const patient = app.getPatientById(req.patientId);
+                                return `
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                        <td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white">
+                                            ${patient ? `${patient.firstName} ${patient.lastName}` : 'Unknown'}
+                                        </td>
+                                        <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${req.tests.join(', ')}</td>
+                                        <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${app.formatDateShort(req.requestedAt)}</td>
+                                        <td class="px-6 py-4 text-right">
+                                            <button onclick="enterResults('${req.id}')" class="font-bold text-primary hover:underline text-sm">
+                                                Enter Results
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')
+                        }
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+}
+
+// Enter lab results
+function enterResults(requestId) {
+    const request = app.getLabRequests().find(r => r.id === requestId);
+    if (!request) return;
+    
+    const results = {};
+    request.tests.forEach(test => {
+        const result = prompt(`Enter result for ${test}:`);
+        if (result) {
+            results[test] = result;
+        }
+    });
+    
+    if (Object.keys(results).length > 0) {
+        app.updateLabResults(requestId, results);
+        app.createNotification(`Lab results entered for ${request.tests.join(', ')}`, 'success');
+        showNotification('Lab results saved successfully!', 'success');
+        loadPendingLabRequests();
+    }
+}
+
+// Make enterResults available globally
+window.enterResults = enterResults;
+window.viewResults = viewResults;
+</script>
+</body></html>

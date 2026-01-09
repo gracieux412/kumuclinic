@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ClinicFlow - Doctor's Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3A7D9D",
+                        "background-light": "#F4F7F9",
+                        "background-dark": "#101922",
+                        "critical": "#D9534F",
+                        "warning": "#F0AD4E",
+                        "success": "#5CB85C",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-gray-200">
+<div class="flex h-screen flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-700 bg-white dark:bg-background-dark px-6 py-3 shadow-sm z-20">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-4 text-[#0d141b] dark:text-white">
+<div class="text-primary size-7">
+<svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6_319)">
+<path d="M8.57829 8.57829C5.52816 11.6284 3.451 15.5145 2.60947 19.7452C1.76794 23.9758 2.19984 28.361 3.85056 32.3462C5.50128 36.3314 8.29667 39.7376 11.8832 42.134C15.4698 44.5305 19.6865 45.8096 24 45.8096C28.3135 45.8096 32.5302 44.5305 36.1168 42.134C39.7033 39.7375 42.4987 36.3314 44.1494 32.3462C45.8002 28.361 46.2321 23.9758 45.3905 19.7452C44.549 15.5145 42.4718 11.6284 39.4217 8.57829L24 24L8.57829 8.57829Z" fill="currentColor"></path>
+</g>
+<defs>
+<clipPath id="clip0_6_319">
+<rect fill="white" height="48" width="48"></rect>
+</clipPath>
+</defs>
+</svg>
+</div>
+<h2 class="text-xl font-bold tracking-[-0.015em]">ClinicFlow</h2>
+</div>
+</div>
+<div class="flex flex-1 justify-end gap-6">
+<div class="flex items-center gap-2">
+<button class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="Logged in doctor avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBrCoWDe37aUfV9aQtdLDScRz-hEI74vo33quTIPtH296LpNm1jY0KSO1nqYmeakUS40FjyQ0W-ylecdIpDqwjS5p9TxOwpdqiHAiJhCMFS4XZAer3EnRVxJ5J5oE0QCQLADEqkE3qHfWBwKxDogNRqmIA7xhvYiANgwCWXroXiqzAIGMDvimYy6h9ojOmd_plNR7abKENLSl0yjiKixLwEbx9RaHhiQZ3okm7SF_GpA3d9CB5b5o_ZBotuaVJ-otYhLgnAU9JDKe4");'></div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<aside class="w-64 flex-shrink-0 border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-background-dark py-6 px-4">
+<nav class="flex flex-col gap-2">
+<a class="flex items-center gap-3 rounded-lg bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary dark:bg-primary/20" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span>Appointments</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" href="#">
+<span class="material-symbols-outlined">person_search</span>
+<span>Patient Search</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" href="#">
+<span class="material-symbols-outlined">history</span>
+<span>History</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" href="#">
+<span class="material-symbols-outlined">inbox</span>
+<span>Messages</span>
+</a>
+</nav>
+</aside>
+<main class="flex-grow overflow-auto p-6 lg:p-8">
+<div class="mx-auto max-w-screen-2xl">
+<div class="flex flex-col gap-6">
+<div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+<h1 class="text-3xl font-bold tracking-tight text-[#0d141b] dark:text-white">Doctor's Dashboard</h1>
+</div>
+<div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+<div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 p-4 sm:p-6">
+<h2 class="text-lg font-bold text-[#0d141b] dark:text-white">Newly Registered Patients</h2>
+<div class="flex items-center gap-2">
+<span class="text-sm text-gray-500 dark:text-gray-400">Sort by:</span>
+<select id="sortPatients" class="form-select rounded-lg border-gray-300 dark:border-gray-600 bg-background-light dark:bg-gray-700 pr-8 text-sm text-[#0d141b] dark:text-gray-200 focus:border-primary focus:ring-primary">
+<option value="recent" selected>Registration Time</option>
+<option value="name">Patient Name</option>
+</select>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/20">
+<tr>
+<th class="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Patient Name</th>
+<th class="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Reason for Visit</th>
+<th class="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Registered</th>
+<th class="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Key Info</th>
+<th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+</tr>
+</thead>
+<tbody id="patientTableBody" class="divide-y divide-gray-200 dark:divide-gray-700">
+<tr>
+<td colspan="5" class="px-6 py-6 text-center text-sm text-gray-500 dark:text-gray-400">No patients registered yet.</td>
+</tr>
+</tbody>
+</table>
+<div class="p-6 border-t border-gray-200 dark:border-gray-700">
+<h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-4">Patient Details</h3>
+<div id="patientDetailsGrid" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+<div class="col-span-full text-center text-sm text-gray-500 dark:text-gray-400 py-6">
+No patient details to display yet.
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script src="js/app.js"></script>
+<script>
+const tableBody = document.getElementById('patientTableBody');
+const detailsGrid = document.getElementById('patientDetailsGrid');
+const sortSelect = document.getElementById('sortPatients');
+
+function loadPatients() {
+    const patients = app.getPatients();
+    if (patients.length === 0) {
+        renderEmptyState();
+        return;
+    }
+
+    let sortedPatients = [...patients];
+    if (sortSelect.value === 'name') {
+        sortedPatients.sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
+    } else {
+        sortedPatients.sort((a, b) => new Date(b.registeredAt || 0) - new Date(a.registeredAt || 0));
+    }
+
+    renderPatientTable(sortedPatients);
+    renderPatientDetails(sortedPatients);
+}
+
+function renderEmptyState() {
+    tableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-6 text-center text-sm text-gray-500 dark:text-gray-400">No patients registered yet.</td></tr>';
+    detailsGrid.innerHTML = '<div class="col-span-full text-center text-sm text-gray-500 dark:text-gray-400 py-6">No patient details to display yet.</div>';
+}
+
+function renderPatientTable(patients) {
+    tableBody.innerHTML = patients.map(patient => `
+        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer" onclick="openPatientDashboard('${patient.id}')">
+            <td class="whitespace-nowrap px-6 py-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex items-center justify-center bg-primary/10 text-primary font-bold">
+                        ${patient.firstName?.[0] || '?'}${patient.lastName?.[0] || ''}
+                    </div>
+                    <div>
+                        <div class="font-semibold text-[#0d141b] dark:text-white">${patient.firstName || ''} ${patient.lastName || ''}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">${patient.gender || ''}</div>
+                    </div>
+                </div>
+            </td>
+            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600 dark:text-gray-300">${patient.visitReason || '—'}</td>
+            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600 dark:text-gray-300">${patient.registeredAt ? app.formatDate(patient.registeredAt) : '—'}</td>
+            <td class="px-6 py-4">
+                <div class="text-sm text-gray-500 dark:text-gray-400">
+                    Weight: ${patient.weight ? `${patient.weight} kg` : '—'} • Blood Type: ${patient.bloodType || '—'}
+                </div>
+            </td>
+            <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                <button type="button" onclick="event.stopPropagation(); openPatientDashboard('${patient.id}')" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">
+                    Open Dashboard
+                    <span class="material-symbols-outlined text-base">arrow_forward</span>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderPatientDetails(patients) {
+    detailsGrid.innerHTML = patients.map(patient => `
+        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 flex flex-col gap-3" data-patient-card="${patient.id}">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-lg font-bold text-[#0d141b] dark:text-white">${patient.firstName || ''} ${patient.lastName || ''}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">MRN: ${patient.id}</p>
+                </div>
+                <span class="text-xs text-gray-500 dark:text-gray-400">${patient.registeredAt ? app.formatDate(patient.registeredAt) : '—'}</span>
+            </div>
+            <dl class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">DOB</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.dateOfBirth || '—'}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Gender</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.gender || '—'}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Weight</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.weight ? `${patient.weight} kg` : '—'}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Height</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.height ? `${patient.height} cm` : '—'}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Blood Type</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.bloodType || '—'}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Phone</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.phone || '—'}</dd>
+                </div>
+                <div class="col-span-2">
+                    <dt class="text-gray-500 dark:text-gray-400">Email</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.email || '—'}</dd>
+                </div>
+                <div class="col-span-2">
+                    <dt class="text-gray-500 dark:text-gray-400">Address</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.address || '—'}</dd>
+                </div>
+                <div class="col-span-2">
+                    <dt class="text-gray-500 dark:text-gray-400">Next of Kin</dt>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.nextOfKinName ? `${patient.nextOfKinName} (${patient.nextOfKinRelationship}) • ${patient.nextOfKinContact}` : '—'}</dd>
+                </div>
+            </dl>
+        </div>
+    `).join('');
+}
+
+function viewPatient(patientId) {
+    const card = document.querySelector(`[data-patient-card="${patientId}"]`);
+    if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('ring', 'ring-primary/50');
+        setTimeout(() => card.classList.remove('ring', 'ring-primary/50'), 1500);
+    }
+}
+
+function openPatientDashboard(patientId) {
+    window.location.href = "doctor's_dashbord.html?patientId=" + encodeURIComponent(patientId);
+}
+
+sortSelect.addEventListener('change', loadPatients);
+document.addEventListener('DOMContentLoaded', loadPatients);
+</script>
+</body></html>

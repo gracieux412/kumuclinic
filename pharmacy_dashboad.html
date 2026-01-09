@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pharmacist Prescription Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings:
+                'FILL' 0,
+                'wght' 400,
+                'GRAD' 0,
+                'opsz' 24
+        }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-200">
+<div class="relative flex h-auto min-h-screen w-full flex-col">
+<div class="flex h-full min-h-screen">
+<!-- SideNavBar -->
+<aside class="flex w-64 flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark p-4">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="Pharmacist profile picture" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAnztQJIdGf7GbIwtbz3r6Nr_Lqrr3uOP10KeD-FLV1Qlhv2mwBs4BXl1HbZK6A5T1lbOijdg5cb-lggTNUOTJYah1vcTyJRJ7BzV-HM-rcUNihlCQ6dCy1TlfB6fTxRdFa8n76ff0KICG9W4FMQ2pXNdfSuVs7XrBFJvsGtRb4wm-aZY7dKfH6CXIdKNza-fVYi7C1fMH3wwYw4chamv75So9apFa4CM8Fo7KyuVpegqZnwqW3C2a_LMWowc8sMfprcemNt_ftr4A");'></div>
+<div class="flex flex-col">
+<h1 class="text-slate-900 dark:text-white text-base font-medium leading-normal">Dr. Evelyn Reed</h1>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-normal leading-normal">Pharmacist</p>
+</div>
+</div>
+<nav class="flex flex-col gap-2 mt-4">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 dark:bg-primary/20" href="#">
+<span class="material-symbols-outlined text-primary">dashboard</span>
+<p class="text-primary text-sm font-medium leading-normal">Dashboard</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" href="#">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-400">playlist_add_check</span>
+<p class="text-slate-800 dark:text-slate-200 text-sm font-medium leading-normal">Filled Prescriptions</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" href="drug_inventory_management.html">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-400">inventory_2</span>
+<p class="text-slate-800 dark:text-slate-200 text-sm font-medium leading-normal">Inventory</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" href="#">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-400">mark_email_unread</span>
+<p class="text-slate-800 dark:text-slate-200 text-sm font-medium leading-normal">Messages</p>
+</a>
+</nav>
+</div>
+<div class="mt-auto flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" href="#">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-400">settings</span>
+<p class="text-slate-800 dark:text-slate-200 text-sm font-medium leading-normal">Settings</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" href="login.html">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-400">logout</span>
+<p class="text-slate-800 dark:text-slate-200 text-sm font-medium leading-normal">Log Out</p>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 grid grid-cols-12 xl:gap-6">
+<!-- Center Column: Prescription Queue -->
+<div class="col-span-12 xl:col-span-5 flex flex-col p-6 bg-white dark:bg-background-dark border-r border-slate-200 dark:border-slate-800">
+<!-- Page Heading -->
+<div class="flex flex-wrap justify-between gap-3 pb-4">
+<div class="flex min-w-72 flex-col gap-1">
+<p class="text-slate-900 dark:text-white text-3xl font-bold leading-tight tracking-tight">Prescription Queue</p>
+<p class="text-slate-500 dark:text-slate-400 text-base font-normal leading-normal">Review and manage incoming prescriptions</p>
+</div>
+</div>
+<!-- SearchBar -->
+<div class="py-3">
+<label class="flex flex-col min-w-40 h-12 w-full">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full">
+<div class="text-slate-500 dark:text-slate-400 flex border-none bg-background-light dark:bg-slate-800 items-center justify-center pl-4 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-lg text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border-none bg-background-light dark:bg-slate-800 focus:border-none h-full placeholder:text-slate-500 dark:placeholder:text-slate-400 pl-2 text-base font-normal leading-normal" placeholder="Search by patient, medication..." value=""/>
+</div>
+</label>
+</div>
+<!-- Chips/Filters -->
+<div class="flex gap-3 py-3 overflow-x-auto">
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-full bg-background-light dark:bg-slate-800 px-3">
+<p class="text-slate-700 dark:text-slate-300 text-sm font-medium leading-normal">Date</p>
+<span class="material-symbols-outlined text-slate-500 dark:text-slate-400 text-base">expand_more</span>
+</button>
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-full bg-background-light dark:bg-slate-800 px-3">
+<p class="text-slate-700 dark:text-slate-300 text-sm font-medium leading-normal">Doctor</p>
+<span class="material-symbols-outlined text-slate-500 dark:text-slate-400 text-base">expand_more</span>
+</button>
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-full bg-primary/10 dark:bg-primary/20 px-3">
+<p class="text-primary text-sm font-medium leading-normal">Urgent</p>
+<span class="material-symbols-outlined text-primary text-base">close</span>
+</button>
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-full bg-background-light dark:bg-slate-800 px-3">
+<p class="text-slate-700 dark:text-slate-300 text-sm font-medium leading-normal">Status</p>
+<span class="material-symbols-outlined text-slate-500 dark:text-slate-400 text-base">expand_more</span>
+</button>
+</div>
+<!-- Prescription List -->
+<div id="prescriptionList" class="flex flex-col gap-3 overflow-y-auto mt-4 pr-2 -mr-2">
+<!-- Prescription cards will be dynamically loaded here -->
+</div>
+</div>
+<!-- Right Column: Prescription Details -->
+<div class="col-span-12 xl:col-span-7 flex flex-col p-6 bg-background-light dark:bg-background-dark" id="prescriptionDetailsContainer">
+<div class="flex flex-col h-full">
+<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Prescription Details</h2>
+<!-- Patient Info Section -->
+<div class="p-5 bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+<h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">Patient Information</h3>
+<div class="grid grid-cols-2 gap-4 text-sm">
+<div>
+<p class="text-slate-500 dark:text-slate-400">Full Name</p>
+<p class="font-medium text-slate-900 dark:text-white">James Rodriguez</p>
+</div>
+<div>
+<p class="text-slate-500 dark:text-slate-400">Date of Birth</p>
+<p class="font-medium text-slate-900 dark:text-white">May 12, 1988</p>
+</div>
+<div>
+<p class="text-slate-500 dark:text-slate-400">Insurance</p>
+<p class="font-medium text-slate-900 dark:text-white">BlueCross Silver PPO</p>
+</div>
+<div>
+<p class="text-slate-500 dark:text-slate-400">Allergies</p>
+<p class="font-medium text-red-600 dark:text-red-400">Penicillin</p>
+</div>
+</div>
+</div>
+<!-- Medication Details Section -->
+<div class="p-5 bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 mt-6">
+<h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">Medication Details</h3>
+<div class="grid grid-cols-2 gap-y-4 gap-x-4 text-sm">
+<div class="col-span-2">
+<p class="text-slate-500 dark:text-slate-400">Drug</p>
+<p class="font-medium text-slate-900 dark:text-white">Lisinopril 10mg Tablet</p>
+</div>
+<div>
+<p class="text-slate-500 dark:text-slate-400">Quantity</p>
+<p class="font-medium text-slate-900 dark:text-white">30 Tablets</p>
+</div>
+<div>
+<p class="text-slate-500 dark:text-slate-400">Refills</p>
+<p class="font-medium text-slate-900 dark:text-white">2</p>
+</div>
+<div class="col-span-2">
+<p class="text-slate-500 dark:text-slate-400">Directions (Sig)</p>
+<p class="font-medium text-slate-900 dark:text-white">Take one tablet by mouth once daily</p>
+</div>
+</div>
+</div>
+<!-- Prescriber Info Section -->
+<div class="p-5 bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 mt-6">
+<h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">Prescriber Information</h3>
+<div class="grid grid-cols-2 gap-4 text-sm">
+<div>
+<p class="text-slate-500 dark:text-slate-400">Name</p>
+<p class="font-medium text-slate-900 dark:text-white">Dr. Alan Grant</p>
+</div>
+<div>
+<p class="text-slate-500 dark:text-slate-400">Clinic</p>
+<p class="font-medium text-slate-900 dark:text-white">City General Hospital</p>
+</div>
+<div>
+<p class="text-slate-500 dark:text-slate-400">Contact</p>
+<p class="font-medium text-slate-900 dark:text-white">(555) 123-4567</p>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="mt-auto pt-6 flex flex-wrap gap-3">
+<button id="markFilledBtn" class="flex-1 flex items-center justify-center gap-2 h-12 px-6 text-base font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-background-dark">
+<span class="material-symbols-outlined">check_circle</span>
+                                Mark as Filled
+                            </button>
+<button class="flex items-center justify-center gap-2 h-12 px-6 text-base font-semibold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-800 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 dark:focus:ring-offset-background-dark">
+<span class="material-symbols-outlined">print</span>
+                                Print Label
+                            </button>
+<button class="flex items-center justify-center gap-2 h-12 px-6 text-base font-semibold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-800 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 dark:focus:ring-offset-background-dark">
+<span class="material-symbols-outlined">forum</span>
+                                Contact Doctor
+                            </button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+let selectedPrescriptionId = null;
+
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadPrescriptions();
+    
+    document.getElementById('markFilledBtn').addEventListener('click', function() {
+        if (!selectedPrescriptionId) {
+            showNotification('Please select a prescription first', 'error');
+            return;
+        }
+        markAsFilled();
+    });
+});
+
+async function loadPrescriptions() {
+    try {
+        const prescriptions = await app.getPendingPrescriptions();
+    const container = document.getElementById('prescriptionList');
+    
+    if (prescriptions.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-gray-500">No pending prescriptions</div>';
+            updatePrescriptionDetails(null);
+            return;
+        }
+        
+        // Load patients for each prescription
+        const prescriptionsWithPatients = await Promise.all(
+            prescriptions.map(async (pres) => {
+                try {
+                    const patient = await app.getPatientById(pres.patientId);
+                    return { ...pres, patient };
+                } catch (error) {
+                    return { ...pres, patient: null };
+                }
+            })
+        );
+        
+        container.innerHTML = prescriptionsWithPatients.map((pres, index) => {
+            const patient = pres.patient;
+        const isSelected = index === 0;
+        if (isSelected) selectedPrescriptionId = pres.id;
+        
+        return `
+            <div onclick="selectPrescription('${pres.id}')" class="flex flex-col gap-3 rounded-xl border-2 ${isSelected ? 'border-primary bg-primary/5 dark:bg-primary/10' : 'border-slate-200 dark:border-slate-800 bg-background-light dark:bg-slate-800/50'} p-4 cursor-pointer hover:border-slate-300 dark:hover:border-slate-700">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-lg font-bold text-slate-900 dark:text-white">${patient ? `${patient.firstName} ${patient.lastName}` : 'Unknown Patient'}</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">DOB: ${patient ? app.formatDateShort(patient.dateOfBirth) : '-'}</p>
+                    </div>
+                    <span class="text-xs font-semibold uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-400 px-2 py-1 rounded-full">New</span>
+                </div>
+                <div>
+                    <p class="text-base font-medium text-slate-800 dark:text-slate-200">${pres.medication}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Prescribed by ${pres.doctorName}</p>
+                </div>
+                <div class="flex justify-between items-center text-sm text-slate-500 dark:text-slate-400">
+                    <p>Received: ${app.formatDate(pres.createdAt)}</p>
+                    <span class="flex items-center gap-1 text-xs font-semibold uppercase text-blue-600 dark:text-blue-400">
+                        New
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                        </span>
+                    </span>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+        if (prescriptionsWithPatients.length > 0) {
+            updatePrescriptionDetails(prescriptionsWithPatients[0]);
+        }
+    } catch (error) {
+        console.error('Error loading prescriptions:', error);
+        showNotification('Error loading prescriptions', 'error');
+    }
+}
+
+async function selectPrescription(prescriptionId) {
+    try {
+        selectedPrescriptionId = prescriptionId;
+        const prescriptions = await app.getPrescriptions();
+        const prescription = prescriptions.find(p => p._id === prescriptionId);
+        if (prescription) {
+            updatePrescriptionDetails(prescription);
+            await loadPrescriptions(); // Reload to update selected state
+        }
+    } catch (error) {
+        console.error('Error selecting prescription:', error);
+    }
+}
+
+async function updatePrescriptionDetails(prescription) {
+    if (!prescription) {
+        document.getElementById('prescriptionDetailsContainer').innerHTML = `
+            <div class="flex flex-col h-full">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Prescription Details</h2>
+                <p class="text-gray-500 text-center py-12">No prescription selected</p>
+            </div>
+        `;
+        return;
+    }
+    
+    try {
+        const patient = await app.getPatientById(prescription.patientId);
+    const detailsContainer = document.getElementById('prescriptionDetailsContainer');
+    
+    detailsContainer.innerHTML = `
+        <div class="flex flex-col h-full">
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Prescription Details</h2>
+            <!-- Patient Info Section -->
+            <div class="p-5 bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">Patient Information</h3>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Full Name</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${patient ? `${patient.firstName} ${patient.lastName}` : 'Unknown'}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Date of Birth</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${patient ? app.formatDateShort(patient.dateOfBirth) : '-'}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Phone</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${patient ? patient.phone : '-'}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Address</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${patient ? patient.address : '-'}</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Medication Details Section -->
+            <div class="p-5 bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 mt-6">
+                <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">Medication Details</h3>
+                <div class="grid grid-cols-2 gap-y-4 gap-x-4 text-sm">
+                    <div class="col-span-2">
+                        <p class="text-slate-500 dark:text-slate-400">Drug</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${prescription.medication}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Dosage</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${prescription.dosage}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Frequency</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${prescription.frequency}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Duration</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${prescription.duration}</p>
+                    </div>
+                    <div class="col-span-2">
+                        <p class="text-slate-500 dark:text-slate-400">Directions (Sig)</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${prescription.notes || '-'}</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Prescriber Info Section -->
+            <div class="p-5 bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 mt-6">
+                <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">Prescriber Information</h3>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-slate-500 dark:text-slate-400">Name</p>
+                        <p class="font-medium text-slate-900 dark:text-white">${prescription.doctorName}</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Action Buttons -->
+            <div class="mt-auto pt-6 flex flex-wrap gap-3">
+                <button id="markFilledBtn" class="flex-1 flex items-center justify-center gap-2 h-12 px-6 text-base font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-background-dark">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    Mark as Filled
+                </button>
+                <button class="flex items-center justify-center gap-2 h-12 px-6 text-base font-semibold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-800 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 dark:focus:ring-offset-background-dark">
+                    <span class="material-symbols-outlined">print</span>
+                    Print Label
+                </button>
+            </div>
+        </div>
+    `;
+    
+        // Re-attach event listener
+        document.getElementById('markFilledBtn').addEventListener('click', markAsFilled);
+    } catch (error) {
+        console.error('Error updating prescription details:', error);
+    }
+}
+
+async function markAsFilled() {
+    if (!selectedPrescriptionId) return;
+    
+    const pharmacyNotes = prompt('Enter pharmacy notes (e.g., "Medication dispensed, patient received"):');
+    if (!pharmacyNotes) return;
+    
+    try {
+        // Try to find matching medication in inventory
+        const inventory = await app.getInventory({ category: 'medication' });
+        const medicationName = prompt('Enter medication ID from inventory (or leave blank):');
+        let medicationId = null;
+        let quantityDispensed = 1;
+        
+        if (medicationName) {
+            const med = inventory.find(i => 
+                i.code.toLowerCase() === medicationName.toLowerCase() ||
+                i.name.toLowerCase().includes(medicationName.toLowerCase())
+            );
+            if (med) {
+                medicationId = med._id;
+                quantityDispensed = parseInt(prompt('Enter quantity dispensed:', '1')) || 1;
+            }
+        }
+        
+        const prescription = await app.fillPrescription(selectedPrescriptionId, pharmacyNotes, medicationId, quantityDispensed);
+        
+        if (prescription) {
+            app.createNotification(`Prescription filled: ${prescription.medication}`, 'success');
+            showNotification('Prescription marked as filled!', 'success');
+            
+            // Reload prescriptions
+            setTimeout(async () => {
+                await loadPrescriptions();
+            }, 500);
+        }
+    } catch (error) {
+        console.error('Error filling prescription:', error);
+        showNotification('Error filling prescription. Please try again.', 'error');
+    }
+}
+
+// Make functions available globally
+window.selectPrescription = selectPrescription;
+</script>
+</body></html>

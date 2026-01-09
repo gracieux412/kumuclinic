@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Doctor's Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+</style>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#3A7D9D",
+                    "background-light": "#F4F7F9",
+                    "background-dark": "#101922",
+                    "critical": "#D9534F",
+                    "warning": "#F0AD4E",
+                    "success": "#5CB85C",
+                },
+                fontFamily: {
+                    "display": ["Lexend", "sans-serif"]
+                },
+                borderRadius: {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+                },
+            },
+        },
+    }
+</script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-gray-200">
+<div class="flex h-screen flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-700 bg-white dark:bg-background-dark px-6 py-3 shadow-sm">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-4 text-[#0d141b] dark:text-white">
+<div class="text-primary size-7">
+<svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6_319)">
+<path d="M8.57829 8.57829C5.52816 11.6284 3.451 15.5145 2.60947 19.7452C1.76794 23.9758 2.19984 28.361 3.85056 32.3462C5.50128 36.3314 8.29667 39.7376 11.8832 42.134C15.4698 44.5305 19.6865 45.8096 24 45.8096C28.3135 45.8096 32.5302 44.5305 36.1168 42.134C39.7033 39.7375 42.4987 36.3314 44.1494 32.3462C45.8002 28.361 46.2321 23.9758 45.3905 19.7452C44.549 15.5145 42.4718 11.6284 39.4217 8.57829L24 24L8.57829 8.57829Z" fill="currentColor"></path>
+</g>
+<defs>
+<clipPath id="clip0_6_319">
+<rect fill="white" height="48" width="48"></rect>
+</clipPath>
+</defs>
+</svg>
+</div>
+<h2 class="text-xl font-bold tracking-[-0.015em]">ClinicFlow</h2>
+</div>
+</div>
+<div class="flex flex-1 justify-end gap-6">
+<label class="relative flex min-w-40 max-w-sm flex-col">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">search</span>
+<input id="searchPatients" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg border border-gray-300 dark:border-gray-600 bg-background-light dark:bg-gray-800 py-2.5 pl-10 pr-4 text-sm font-normal text-[#0d141b] dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-primary focus:outline-0 focus:ring-1 focus:ring-primary" placeholder="Search Patients..." value=""/>
+</label>
+<div class="flex items-center gap-2">
+<button onclick="window.location.href='doctor_history.html'" class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+<span class="material-symbols-outlined">history</span>
+</button>
+<button onclick="window.location.href='login.html'" class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+<span class="material-symbols-outlined">logout</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-grow overflow-auto p-6 lg:p-8">
+<div class="mx-auto max-w-screen-2xl">
+<!-- Patient List View -->
+<div id="patientListView" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+<!-- Patient cards will be dynamically inserted here -->
+</div>
+<!-- Patient Detail View -->
+<div id="patientDetailView" class="hidden">
+<div class="mb-4">
+<button onclick="showPatientList()" class="flex items-center gap-2 text-primary hover:underline">
+<span class="material-symbols-outlined">arrow_back</span>
+Back to Patient List
+</button>
+</div>
+<div class="grid grid-cols-12 gap-6 lg:gap-8">
+<aside class="col-span-12 lg:col-span-3">
+<div class="sticky top-6 flex flex-col gap-6">
+<div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6">
+<div class="flex w-full flex-col items-center gap-4 text-center">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full w-32 bg-primary/20 flex items-center justify-center" id="patientAvatar">
+<span class="material-symbols-outlined text-6xl text-primary">person</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-[22px] font-bold leading-tight tracking-[-0.015em] text-[#0d141b] dark:text-white" id="patientName">-</p>
+<p class="text-base font-normal leading-normal text-gray-500 dark:text-gray-400" id="patientDOB">-</p>
+<p class="text-base font-normal leading-normal text-gray-500 dark:text-gray-400" id="patientMRN">-</p>
+</div>
+</div>
+<div class="mt-6 grid grid-cols-1 gap-x-6">
+<div class="grid grid-cols-[35%_1fr] border-t border-t-gray-200 dark:border-t-gray-700 py-4">
+<p class="text-sm font-normal leading-normal text-gray-500 dark:text-gray-400">Phone</p>
+<p class="text-sm font-normal leading-normal text-[#0d141b] dark:text-gray-200" id="patientPhone">-</p>
+</div>
+<div class="grid grid-cols-[35%_1fr] border-t border-t-gray-200 dark:border-t-gray-700 py-4">
+<p class="text-sm font-normal leading-normal text-gray-500 dark:text-gray-400">Address</p>
+<p class="text-sm font-normal leading-normal text-[#0d141b] dark:text-gray-200" id="patientAddress">-</p>
+</div>
+<div class="grid grid-cols-[35%_1fr] border-t border-t-gray-200 dark:border-t-gray-700 py-4">
+<p class="text-sm font-normal leading-normal text-gray-500 dark:text-gray-400">Weight</p>
+<p class="text-sm font-normal leading-normal text-[#0d141b] dark:text-gray-200" id="patientWeight">-</p>
+</div>
+<div class="grid grid-cols-[35%_1fr] border-t border-t-gray-200 dark:border-t-gray-700 py-4">
+<p class="text-sm font-normal leading-normal text-gray-500 dark:text-gray-400">Next of Kin</p>
+<p class="text-sm font-normal leading-normal text-[#0d141b] dark:text-gray-200" id="patientNextOfKin">-</p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<section class="col-span-12 lg:col-span-6">
+<div class="flex flex-col gap-6">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="flex flex-1 flex-col gap-2 rounded-xl p-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+<p class="text-base font-medium leading-normal text-gray-600 dark:text-gray-300">Blood Pressure</p>
+<p class="tracking-tight text-2xl font-bold leading-tight text-[#0d141b] dark:text-white">- <span class="text-sm font-normal">mmHg</span></p>
+</div>
+<div class="flex flex-1 flex-col gap-2 rounded-xl p-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+<p class="text-base font-medium leading-normal text-gray-600 dark:text-gray-300">Heart Rate</p>
+<p class="tracking-tight text-2xl font-bold leading-tight text-[#0d141b] dark:text-white">- <span class="text-sm font-normal">bpm</span></p>
+</div>
+<div class="flex flex-1 flex-col gap-2 rounded-xl p-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+<p class="text-base font-medium leading-normal text-gray-600 dark:text-gray-300">Temp</p>
+<p class="tracking-tight text-2xl font-bold leading-tight text-[#0d141b] dark:text-white">-</p>
+</div>
+<div class="flex flex-1 flex-col gap-2 rounded-xl p-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+<p class="text-base font-medium leading-normal text-gray-600 dark:text-gray-300">SpO2</p>
+<p class="tracking-tight text-2xl font-bold leading-tight text-[#0d141b] dark:text-white">-</p>
+</div>
+</div>
+<div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+<div class="border-b border-gray-200 dark:border-gray-700 px-6">
+<div class="flex gap-8">
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-transparent text-gray-500 dark:text-gray-400 pb-3 pt-4 hover:text-[#0d141b] dark:hover:text-white cursor-pointer tab-link" data-tab="history">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Medical History</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-transparent text-gray-500 dark:text-gray-400 pb-3 pt-4 hover:text-[#0d141b] dark:hover:text-white cursor-pointer tab-link active" data-tab="lab">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Lab Results</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-transparent text-gray-500 dark:text-gray-400 pb-3 pt-4 hover:text-[#0d141b] dark:hover:text-white cursor-pointer tab-link" data-tab="medications">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Medications</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-transparent text-gray-500 dark:text-gray-400 pb-3 pt-4 hover:text-[#0d141b] dark:hover:text-white cursor-pointer tab-link" data-tab="notes">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Visit Notes</p>
+</a>
+</div>
+</div>
+<div class="p-6">
+<div id="tab-content-lab" class="tab-content">
+<div id="labResultsList"></div>
+</div>
+<div id="tab-content-history" class="tab-content hidden">
+<div id="medicalHistoryList"></div>
+</div>
+<div id="tab-content-medications" class="tab-content hidden">
+<div id="medicationsList"></div>
+</div>
+<div id="tab-content-notes" class="tab-content hidden">
+<div id="visitNotesList"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<aside class="col-span-12 lg:col-span-3">
+<div class="sticky top-6 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6">
+<h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Actions &amp; Workflow</h3>
+<div class="mt-4 flex flex-col gap-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="assessment">Current Assessment</label>
+<textarea class="form-textarea w-full rounded-lg border-gray-300 dark:border-gray-600 bg-background-light dark:bg-gray-700 text-[#0d141b] dark:text-gray-200 focus:border-primary focus:ring-primary text-sm" id="assessment" name="assessment" placeholder="Enter your assessment and plan..." rows="6"></textarea>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<button onclick="orderLab()" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary/10 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/20">
+<span class="material-symbols-outlined text-base">science</span>
+Order Labs
+</button>
+<button onclick="prescribeMedication()" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary/10 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/20">
+<span class="material-symbols-outlined text-base">prescriptions</span>
+Prescribe
+</button>
+<button class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary/10 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/20 col-span-2">
+<span class="material-symbols-outlined text-base">send</span>
+Refer to Specialist
+</button>
+</div>
+<div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="next-steps">Next Steps / Disposition</label>
+<select class="form-select w-full rounded-lg border-gray-300 dark:border-gray-600 bg-background-light dark:bg-gray-700 text-[#0d141b] dark:text-gray-200 focus:border-primary focus:ring-primary text-sm" id="next-steps" name="next-steps">
+<option>Select an option</option>
+<option>Discharge Patient</option>
+<option>Schedule Follow-up</option>
+<option>Admit to Ward</option>
+</select>
+</div>
+<button onclick="finalizeNote()" class="w-full rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary/90 mt-4">
+Finalize &amp; Save Note
+</button>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</main>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+let currentPatientId = null;
+let selectedLabTests = [];
+let selectedPrescriptions = [];
+
+// Load and display patients
+async function loadPatients() {
+    try {
+        const patients = await app.getPatients();
+        const container = document.getElementById('patientListView');
+        const searchTerm = document.getElementById('searchPatients')?.value.toLowerCase() || '';
+        
+        container.innerHTML = '';
+        
+        if (patients.length === 0) {
+            container.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500">No patients registered yet. Patients will appear here after registration by the nurse.</div>';
+            return;
+        }
+        
+        const filteredPatients = patients.filter(p => 
+            !searchTerm || 
+            `${p.firstName} ${p.lastName}`.toLowerCase().includes(searchTerm) ||
+            p.address?.toLowerCase().includes(searchTerm)
+        );
+        
+        filteredPatients.forEach(patient => {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 cursor-pointer hover:shadow-lg transition-shadow';
+            card.onclick = () => showPatientDetails(patient._id);
+            card.innerHTML = `
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-primary/20 rounded-full p-3">
+                        <span class="material-symbols-outlined text-primary text-2xl">person</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">${patient.firstName} ${patient.lastName}</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">DOB: ${app.formatDateShort(patient.dateOfBirth)}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400">Weight</p>
+                        <p class="font-medium text-[#0d141b] dark:text-white">${patient.weight || '-'} kg</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400">Next of Kin</p>
+                        <p class="font-medium text-[#0d141b] dark:text-white">${patient.nextOfKinName || '-'}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <p class="text-xs text-gray-400">Registered: ${app.formatDate(patient.registeredAt)}</p>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    } catch (error) {
+        console.error('Error loading patients:', error);
+        showNotification('Error loading patients. Please try again.', 'error');
+    }
+}
+
+// Show patient details
+async function showPatientDetails(patientId) {
+    try {
+        currentPatientId = patientId;
+        const patient = await app.getPatientById(patientId);
+        if (!patient) {
+            showNotification('Patient not found', 'error');
+            return;
+        }
+    
+    document.getElementById('patientListView').classList.add('hidden');
+    document.getElementById('patientDetailView').classList.remove('hidden');
+    
+    // Update patient info
+    document.getElementById('patientName').textContent = `${patient.firstName} ${patient.lastName}`;
+    document.getElementById('patientDOB').textContent = `DOB: ${app.formatDateShort(patient.dateOfBirth)} | ${patient.gender}`;
+    document.getElementById('patientMRN').textContent = `MRN: ${patient.id}`;
+    document.getElementById('patientPhone').textContent = patient.phone || '-';
+    document.getElementById('patientAddress').textContent = patient.address || '-';
+    document.getElementById('patientWeight').textContent = patient.weight ? `${patient.weight} kg` : '-';
+    document.getElementById('patientNextOfKin').textContent = patient.nextOfKinName ? `${patient.nextOfKinName} (${patient.nextOfKinRelationship}) - ${patient.nextOfKinContact}` : '-';
+    
+    loadPatientTabs();
+}
+
+// Show patient list
+function showPatientList() {
+    document.getElementById('patientListView').classList.remove('hidden');
+    document.getElementById('patientDetailView').classList.add('hidden');
+    currentPatientId = null;
+}
+
+// Load patient tabs
+async function loadPatientTabs() {
+    if (!currentPatientId) return;
+    
+    try {
+        // Load lab results
+        const labRequests = await app.getLabRequestsByPatient(currentPatientId);
+    const labContainer = document.getElementById('labResultsList');
+    if (labRequests.length === 0) {
+        labContainer.innerHTML = '<p class="text-gray-500 text-center py-8">No lab results available. Click "Order Labs" to request tests.</p>';
+    } else {
+        labContainer.innerHTML = labRequests.map(req => `
+            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-4">
+                <div class="flex justify-between items-start mb-2">
+                    <h4 class="font-bold text-[#0d141b] dark:text-white">Requested: ${app.formatDate(req.requestedAt)}</h4>
+                    <span class="px-2 py-1 rounded text-xs font-semibold ${
+                        req.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                        req.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
+                    }">${req.status}</span>
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2"><strong>Tests:</strong> ${req.tests.join(', ')}</p>
+                ${req.results ? `
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <h5 class="font-semibold mb-2">Results:</h5>
+                        <pre class="text-sm bg-gray-50 dark:bg-gray-900 p-3 rounded">${JSON.stringify(req.results, null, 2)}</pre>
+                    </div>
+                ` : '<p class="text-sm text-gray-500">Results pending...</p>'}
+            </div>
+        `).join('');
+    }
+    
+        // Load medications
+        const prescriptions = await app.getPrescriptionsByPatient(currentPatientId);
+    const medContainer = document.getElementById('medicationsList');
+    if (prescriptions.length === 0) {
+        medContainer.innerHTML = '<p class="text-gray-500 text-center py-8">No prescriptions yet. Click "Prescribe" to add medication.</p>';
+    } else {
+        medContainer.innerHTML = prescriptions.map(pres => `
+            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-4">
+                <div class="flex justify-between items-start mb-2">
+                    <h4 class="font-bold text-[#0d141b] dark:text-white">${pres.medication}</h4>
+                    <span class="px-2 py-1 rounded text-xs font-semibold ${
+                        pres.status === 'filled' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                    }">${pres.status}</span>
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-400">${pres.dosage} - ${pres.frequency} - ${pres.duration}</p>
+                ${pres.pharmacyNotes ? `<p class="text-sm text-green-600 mt-2">✓ Filled: ${pres.pharmacyNotes}</p>` : ''}
+            </div>
+        `).join('');
+    }
+    
+        // Load visit notes
+        const notes = await app.getVisitNotesByPatient(currentPatientId);
+    const notesContainer = document.getElementById('visitNotesList');
+    if (notes.length === 0) {
+        notesContainer.innerHTML = '<p class="text-gray-500 text-center py-8">No visit notes yet.</p>';
+    } else {
+        notesContainer.innerHTML = notes.map(note => `
+            <div class="border-l-4 border-primary pl-4 mb-6">
+                <h4 class="font-bold text-[#0d141b] dark:text-white mb-1">${app.formatDate(note.createdAt)}</h4>
+                <p class="text-sm text-gray-500 mb-2">by ${note.doctorName}</p>
+                <p class="text-gray-700 dark:text-gray-300 mb-2">${note.assessment}</p>
+                <p class="text-sm text-gray-600"><strong>Next Steps:</strong> ${note.nextSteps}</p>
+            </div>
+        `).join('');
+        }
+    } catch (error) {
+        console.error('Error loading patient tabs:', error);
+    }
+}
+
+// Tab switching
+document.querySelectorAll('.tab-link').forEach(link => {
+    link.addEventListener('click', function() {
+        const tab = this.dataset.tab;
+        document.querySelectorAll('.tab-link').forEach(l => {
+            l.classList.remove('active', 'border-b-primary', 'text-[#0d141b]', 'dark:text-white');
+            l.classList.add('text-gray-500', 'dark:text-gray-400', 'border-b-transparent');
+        });
+        this.classList.add('active', 'border-b-primary', 'text-[#0d141b]', 'dark:text-white');
+        this.classList.remove('text-gray-500', 'dark:text-gray-400', 'border-b-transparent');
+        
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        document.getElementById(`tab-content-${tab}`).classList.remove('hidden');
+    });
+});
+
+// Order lab
+function orderLab() {
+    if (!currentPatientId) {
+        showNotification('Please select a patient first', 'error');
+        return;
+    }
+    window.location.href = `lab_request_&_results.html?patientId=${currentPatientId}`;
+}
+
+// Prescribe medication
+function prescribeMedication() {
+    if (!currentPatientId) {
+        showNotification('Please select a patient first', 'error');
+        return;
+    }
+    window.location.href = `medication_prescription.html?patientId=${currentPatientId}`;
+}
+
+// Finalize note
+async function finalizeNote() {
+    if (!currentPatientId) {
+        showNotification('Please select a patient first', 'error');
+        return;
+    }
+    
+    const assessment = document.getElementById('assessment').value;
+    const nextSteps = document.getElementById('next-steps').value;
+    
+    if (!assessment) {
+        showNotification('Please enter an assessment', 'error');
+        return;
+    }
+    
+    if (nextSteps === 'Select an option') {
+        showNotification('Please select next steps', 'error');
+        return;
+    }
+    
+    try {
+        // Save visit note
+        await app.saveVisitNote(currentPatientId, assessment, nextSteps);
+        
+        // Create notification
+        app.createNotification(`Visit note saved for patient`, 'success');
+        
+        // If "Admit to Ward" was selected, notify pharmacy
+        if (nextSteps === 'Admit to Ward') {
+            app.createNotification(`Patient admitted to ward - pharmacy notified`, 'info');
+        }
+        
+        showNotification('Visit note saved successfully!', 'success');
+        
+        // Clear form
+        document.getElementById('assessment').value = '';
+        document.getElementById('next-steps').value = 'Select an option';
+        
+        // Reload patient tabs
+        await loadPatientTabs();
+    } catch (error) {
+        console.error('Error saving visit note:', error);
+        showNotification('Error saving visit note. Please try again.', 'error');
+    }
+}
+
+// Search functionality
+document.getElementById('searchPatients')?.addEventListener('input', loadPatients);
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadPatients();
+    
+    // Check for patientId in URL (from lab/prescription pages)
+    const urlParams = new URLSearchParams(window.location.search);
+    const patientId = urlParams.get('patientId');
+    if (patientId) {
+        await showPatientDetails(patientId);
+    }
+});
+</script>
+</body>
+</html>
+

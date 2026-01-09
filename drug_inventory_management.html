@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ClinicApp -Stock Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#3B82F6", // Blue
+              "success": "#10B981", // Green
+              "warning": "#F59E0B", // Yellow/Amber
+              "danger": "#EF4444", // Red
+              "background-light": "#F3F4F6",
+              "background-dark": "#101922",
+              "text-light": "#1F2937",
+              "text-dark": "#E5E7EB",
+              "card-light": "#FFFFFF",
+              "card-dark": "#1F2937",
+              "border-light": "#E5E7EB",
+              "border-dark": "#374151"
+            },
+            fontFamily: {
+              "display": ["Lexend", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark">
+<div class="relative flex h-auto min-h-screen w-full flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-50 w-full border-b border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark/80 backdrop-blur-sm">
+<div class="mx-auto flex max-w-7xl items-center justify-between p-4">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-2 text-text-light dark:text-text-dark">
+<span class="material-symbols-outlined text-primary text-3xl">
+                        health_and_safety
+                    </span>
+<h2 class="text-xl font-bold">ClinicApp</h2>
+</div>
+<nav class="hidden items-center gap-6 md:flex">
+<a class="text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:text-primary dark:hover:text-primary" href="#">Dashboard</a>
+<a class="text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:text-primary dark:hover:text-primary" href="#">Patients</a>
+<a class="text-sm font-medium text-primary dark:text-primary" href="#">Pharmacy</a>
+<a class="text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:text-primary dark:hover:text-primary" href="#">Appointments</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex h-10 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg bg-primary px-4 text-sm font-bold text-white">
+<span class="material-symbols-outlined text-lg">add</span>
+<span class="truncate hidden sm:inline">Add New Medication</span>
+</button>
+<button class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-background-light dark:bg-background-dark text-text-light/70 dark:text-text-dark/70">
+<span class="material-symbols-outlined text-xl">notifications</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="User profile picture" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAbbbyK2hBd-UixVUxMptRrkVzIPBu51tR1Ea5W8DcWh4B0TTyoFHBpmMz0wczNtDI2_Jp5BbgVrpoIsXAe2799oXJpaqsoLb8zM5b0hG419IIFB3DyjMdOKJq4GPzBv8bTJHlVx8E7clxt-oUPH16SRYICl7nBuE8BmXN00bbv08Rp0KtOWdJZ5SUl5iOnqoYp-nrj1JhAy-smoDxmy-rnLe8zsBStZP4qyZp3Q2cI40WnkJtXpu7hqWF-zVo98oHoH1EQUXjPdz4");'></div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+<div class="flex flex-col gap-6">
+<!-- PageHeading -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<p class="text-3xl font-black tracking-tight text-text-light dark:text-text-dark">Medication Stock Management</p>
+<p class="text-base font-normal text-text-light/70 dark:text-text-dark/70">Track, update, and manage all medication inventory.</p>
+</div>
+</div>
+<!-- ActionPanel (Low-Stock Alert Banner) -->
+<div class="flex flex-1 flex-col items-start justify-between gap-4 rounded-lg border border-warning/50 bg-warning/10 p-5 @[480px]:flex-row @[480px]:items-center text-warning">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-2xl">
+                        warning
+                    </span>
+<div class="flex flex-col">
+<p class="font-bold">Low Stock Warning</p>
+<p class="text-sm">3 medications are below the reorder threshold.</p>
+</div>
+</div>
+<a class="flex items-center gap-2 text-sm font-bold" href="#">
+                  View Items
+                  <span class="material-symbols-outlined text-lg">arrow_forward</span>
+</a>
+</div>
+<!-- Management Section: Search and Filters -->
+<div class="flex flex-col gap-4 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark p-4">
+<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+<!-- SearchBar -->
+<div class="md:col-span-2">
+<label class="flex flex-col h-12 w-full">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full">
+<div class="flex items-center justify-center rounded-l-lg border border-r-0 border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark pl-4 text-text-light/70 dark:text-text-dark/70">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-lg border border-l-0 border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark placeholder:text-text-light/50 dark:placeholder:text-text-dark/50 focus:border-primary focus:ring-0" placeholder="Search by medication name or code..." value=""/>
+</div>
+</label>
+</div>
+<!-- Chips (as dropdowns) -->
+<div class="flex items-center gap-2">
+<button class="flex h-12 flex-1 items-center justify-between gap-x-2 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark px-4">
+<p class="text-sm font-medium text-text-light dark:text-text-dark">Sort by: Name (A-Z)</p>
+<span class="material-symbols-outlined text-text-light/70 dark:text-text-dark/70">expand_more</span>
+</button>
+<button class="flex h-12 w-12 items-center justify-center rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark">
+<span class="material-symbols-outlined text-text-light/70 dark:text-text-dark/70">filter_list</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Data Table -->
+<div class="overflow-x-auto rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark">
+<table class="min-w-full divide-y divide-border-light dark:divide-border-dark text-sm">
+<thead class="bg-background-light dark:bg-background-dark">
+<tr>
+<th class="py-3.5 pl-4 pr-3 text-left font-semibold text-text-light dark:text-text-dark sm:pl-6" scope="col"><input class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></th>
+<th class="px-3 py-3.5 text-left font-semibold text-text-light dark:text-text-dark" scope="col">Medication Name &amp; ID</th>
+<th class="px-3 py-3.5 text-left font-semibold text-text-light dark:text-text-dark" scope="col">Current Stock</th>
+<th class="px-3 py-3.5 text-left font-semibold text-text-light dark:text-text-dark" scope="col">Status</th>
+<th class="px-3 py-3.5 text-left font-semibold text-text-light dark:text-text-dark" scope="col">Supplier</th>
+<th class="px-3 py-3.5 text-left font-semibold text-text-light dark:text-text-dark" scope="col">Expiration Date</th>
+<th class="relative py-3.5 pl-3 pr-4 sm:pr-6" scope="col"><span class="sr-only">Actions</span></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-light dark:divide-border-dark">
+<!-- Row 1: In Stock -->
+<tr>
+<td class="whitespace-nowrap py-4 pl-4 pr-3 sm:pl-6"><input class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">
+<div class="font-medium">Paracetamol 500mg</div>
+<div class="text-xs text-text-light/60 dark:text-text-dark/60">ID: MED1001</div>
+</td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">350 Units</td>
+<td class="whitespace-nowrap px-3 py-4">
+<span class="inline-flex items-center rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">In Stock</span>
+</td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">Pharma Inc.</td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">12/2025</td>
+<td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right sm:pr-6">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">edit</span></button>
+<button class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">visibility</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Low Stock -->
+<tr>
+<td class="whitespace-nowrap py-4 pl-4 pr-3 sm:pl-6"><input class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">
+<div class="font-medium">Amoxicillin 250mg</div>
+<div class="text-xs text-text-light/60 dark:text-text-dark/60">ID: MED1024</div>
+</td>
+<td class="whitespace-nowrap px-3 py-4 font-bold text-warning">45 Units</td>
+<td class="whitespace-nowrap px-3 py-4">
+<span class="inline-flex items-center rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning">Low Stock</span>
+</td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">Health Supplies</td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">08/2024</td>
+<td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right sm:pr-6">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">edit</span></button>
+<button class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">visibility</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Out of Stock -->
+<tr>
+<td class="whitespace-nowrap py-4 pl-4 pr-3 sm:pl-6"><input class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">
+<div class="font-medium">Ibuprofen 400mg</div>
+<div class="text-xs text-text-light/60 dark:text-text-dark/60">ID: MED2350</div>
+</td>
+<td class="whitespace-nowrap px-3 py-4 font-bold text-danger">0 Units</td>
+<td class="whitespace-nowrap px-3 py-4">
+<span class="inline-flex items-center rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-medium text-danger">Out of Stock</span>
+</td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">MediSource</td>
+<td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">02/2026</td>
+<td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right sm:pr-6">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">edit</span></button>
+<button class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">visibility</span></button>
+</div>
+</td>
+</tr>
+<!-- Add more rows as needed -->
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<nav aria-label="Pagination" class="flex items-center justify-between border-t border-border-light dark:border-border-dark px-4 py-3 sm:px-6">
+<div class="hidden sm:block">
+<p class="text-sm text-text-light/70 dark:text-text-dark/70">Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">97</span> results</p>
+</div>
+<div class="flex flex-1 justify-between sm:justify-end">
+<a class="relative inline-flex items-center rounded-md border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark px-4 py-2 text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:bg-background-light dark:hover:bg-background-dark" href="#">Previous</a>
+<a class="relative ml-3 inline-flex items-center rounded-md border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark px-4 py-2 text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:bg-background-light dark:hover:bg-background-dark" href="#">Next</a>
+</div>
+</nav>
+</div>
+</main>
+</div>
+</body></html>

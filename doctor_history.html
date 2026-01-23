@@ -113,61 +113,67 @@ Clear Filters
 </main>
 </div>
 
-<script src="js/app.js"></script>
+<script src="js/api.js"></script>
 <script>
-function loadPatientHistory() {
-    const patients = app.getPatients();
-    const nameFilter = document.getElementById('filterName').value.toLowerCase();
-    const addressFilter = document.getElementById('filterAddress').value.toLowerCase();
-    const dateFilter = document.getElementById('filterDate').value;
-    
-    let filteredPatients = patients;
-    
-    if (nameFilter) {
-        filteredPatients = filteredPatients.filter(p => 
-            `${p.firstName} ${p.lastName}`.toLowerCase().includes(nameFilter)
-        );
+let allPatients = [];
+
+async function loadPatientHistory() {
+    try {
+        const nameFilter = document.getElementById('filterName').value.toLowerCase();
+        const addressFilter = document.getElementById('filterAddress').value.toLowerCase();
+        const dateFilter = document.getElementById('filterDate').value;
+        
+        let filteredPatients = allPatients;
+        
+        if (nameFilter) {
+            filteredPatients = filteredPatients.filter(p => 
+                `${p.firstName} ${p.lastName}`.toLowerCase().includes(nameFilter)
+            );
+        }
+        
+        if (addressFilter) {
+            filteredPatients = filteredPatients.filter(p => 
+                (p.address || '').toLowerCase().includes(addressFilter)
+            );
+        }
+        
+        if (dateFilter) {
+            filteredPatients = filteredPatients.filter(p => {
+                const regDate = new Date(p.registeredAt).toISOString().split('T')[0];
+                return regDate === dateFilter;
+            });
+        }
+        
+        // Sort by registration date (newest first)
+        filteredPatients.sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
+        
+        const tbody = document.getElementById('patientHistoryBody');
+        
+        if (filteredPatients.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">No patients found</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = filteredPatients.map(patient => `
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm font-medium text-[#0d141b] dark:text-white">${patient.firstName} ${patient.lastName}</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">${patient.gender || ''}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${api.formatDateShort(patient.dateOfBirth)}</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${patient.address || '-'}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${patient.weight ? `${patient.weight} kg` : '-'}</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${patient.nextOfKinName ? `${patient.nextOfKinName} (${patient.nextOfKinRelationship})` : '-'}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${api.formatDate(patient.registeredAt)}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="viewPatient('${patient._id}')" class="text-primary hover:text-primary/80">View Details</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error filtering patients:', error);
+        document.getElementById('patientHistoryBody').innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-red-500">Error loading patients</td></tr>';
     }
-    
-    if (addressFilter) {
-        filteredPatients = filteredPatients.filter(p => 
-            (p.address || '').toLowerCase().includes(addressFilter)
-        );
-    }
-    
-    if (dateFilter) {
-        filteredPatients = filteredPatients.filter(p => {
-            const regDate = new Date(p.registeredAt).toISOString().split('T')[0];
-            return regDate === dateFilter;
-        });
-    }
-    
-    // Sort by registration date (newest first)
-    filteredPatients.sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
-    
-    const tbody = document.getElementById('patientHistoryBody');
-    
-    if (filteredPatients.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">No patients found</td></tr>';
-        return;
-    }
-    
-    tbody.innerHTML = filteredPatients.map(patient => `
-        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-            <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm font-medium text-[#0d141b] dark:text-white">${patient.firstName} ${patient.lastName}</div>
-                <div class="text-sm text-gray-500 dark:text-gray-400">${patient.gender || ''}</div>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${app.formatDateShort(patient.dateOfBirth)}</td>
-            <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${patient.address || '-'}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${patient.weight ? `${patient.weight} kg` : '-'}</td>
-            <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${patient.nextOfKinName ? `${patient.nextOfKinName} (${patient.nextOfKinRelationship})` : '-'}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${app.formatDate(patient.registeredAt)}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button onclick="viewPatient('${patient.id}')" class="text-primary hover:text-primary/80">View Details</button>
-            </td>
-        </tr>
-    `).join('');
 }
 
 function clearFilters() {
@@ -187,7 +193,15 @@ document.getElementById('filterAddress').addEventListener('input', loadPatientHi
 document.getElementById('filterDate').addEventListener('change', loadPatientHistory);
 
 // Load on page load
-document.addEventListener('DOMContentLoaded', loadPatientHistory);
+document.addEventListener('DOMContentLoaded', async function() {
+    try {
+        allPatients = await app.getPatients();
+        loadPatientHistory();
+    } catch (error) {
+        console.error('Error loading patients:', error);
+        document.getElementById('patientHistoryBody').innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-red-500">Error loading patients. Please check your connection.</td></tr>';
+    }
+});
 </script>
 </body>
 </html>

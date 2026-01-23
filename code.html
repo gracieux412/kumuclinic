@@ -144,28 +144,35 @@ No patient details to display yet.
 </main>
 </div>
 </div>
-<script src="js/app.js"></script>
+<script src="js/api.js"></script>
 <script>
 const tableBody = document.getElementById('patientTableBody');
 const detailsGrid = document.getElementById('patientDetailsGrid');
 const sortSelect = document.getElementById('sortPatients');
+let allPatients = [];
 
-function loadPatients() {
-    const patients = app.getPatients();
-    if (patients.length === 0) {
-        renderEmptyState();
-        return;
+async function loadPatients() {
+    try {
+        allPatients = await app.getPatients();
+        
+        if (allPatients.length === 0) {
+            renderEmptyState();
+            return;
+        }
+
+        let sortedPatients = [...allPatients];
+        if (sortSelect.value === 'name') {
+            sortedPatients.sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
+        } else {
+            sortedPatients.sort((a, b) => new Date(b.registeredAt || 0) - new Date(a.registeredAt || 0));
+        }
+
+        renderPatientTable(sortedPatients);
+        renderPatientDetails(sortedPatients);
+    } catch (error) {
+        console.error('Error loading patients:', error);
+        tableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-6 text-center text-sm text-red-500">Error loading patients. Please try again.</td></tr>';
     }
-
-    let sortedPatients = [...patients];
-    if (sortSelect.value === 'name') {
-        sortedPatients.sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
-    } else {
-        sortedPatients.sort((a, b) => new Date(b.registeredAt || 0) - new Date(a.registeredAt || 0));
-    }
-
-    renderPatientTable(sortedPatients);
-    renderPatientDetails(sortedPatients);
 }
 
 function renderEmptyState() {
@@ -175,7 +182,7 @@ function renderEmptyState() {
 
 function renderPatientTable(patients) {
     tableBody.innerHTML = patients.map(patient => `
-        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer" onclick="openPatientDashboard('${patient.id}')">
+        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer" onclick="openPatientDashboard('${patient._id}')">
             <td class="whitespace-nowrap px-6 py-4">
                 <div class="flex items-center gap-3">
                     <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex items-center justify-center bg-primary/10 text-primary font-bold">
@@ -188,14 +195,14 @@ function renderPatientTable(patients) {
                 </div>
             </td>
             <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600 dark:text-gray-300">${patient.visitReason || '—'}</td>
-            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600 dark:text-gray-300">${patient.registeredAt ? app.formatDate(patient.registeredAt) : '—'}</td>
+            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600 dark:text-gray-300">${patient.registeredAt ? api.formatDate(patient.registeredAt) : '—'}</td>
             <td class="px-6 py-4">
                 <div class="text-sm text-gray-500 dark:text-gray-400">
                     Weight: ${patient.weight ? `${patient.weight} kg` : '—'} • Blood Type: ${patient.bloodType || '—'}
                 </div>
             </td>
             <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                <button type="button" onclick="event.stopPropagation(); openPatientDashboard('${patient.id}')" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">
+                <button type="button" onclick="event.stopPropagation(); openPatientDashboard('${patient._id}')" class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">
                     Open Dashboard
                     <span class="material-symbols-outlined text-base">arrow_forward</span>
                 </button>
@@ -206,18 +213,18 @@ function renderPatientTable(patients) {
 
 function renderPatientDetails(patients) {
     detailsGrid.innerHTML = patients.map(patient => `
-        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 flex flex-col gap-3" data-patient-card="${patient.id}">
+        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 flex flex-col gap-3" data-patient-card="${patient._id}">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-lg font-bold text-[#0d141b] dark:text-white">${patient.firstName || ''} ${patient.lastName || ''}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">MRN: ${patient.id}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">MRN: ${patient._id}</p>
                 </div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">${patient.registeredAt ? app.formatDate(patient.registeredAt) : '—'}</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">${patient.registeredAt ? api.formatDate(patient.registeredAt) : '—'}</span>
             </div>
             <dl class="grid grid-cols-2 gap-4 text-sm">
                 <div>
                     <dt class="text-gray-500 dark:text-gray-400">DOB</dt>
-                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.dateOfBirth || '—'}</dd>
+                    <dd class="font-medium text-[#0d141b] dark:text-white">${patient.dateOfBirth ? api.formatDateShort(patient.dateOfBirth) : '—'}</dd>
                 </div>
                 <div>
                     <dt class="text-gray-500 dark:text-gray-400">Gender</dt>

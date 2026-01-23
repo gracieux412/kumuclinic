@@ -205,27 +205,33 @@ Finalize &amp; Save Note
 </div>
 </main>
 </div>
-<script src="js/app.js"></script>
+<script src="js/api.js"></script>
 <script>
 const params = new URLSearchParams(window.location.search);
 const patientId = params.get('patientId');
 let currentPatient = null;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async function() {
     if (!patientId) {
         handleMissingPatient('Missing patient identifier.');
         return;
     }
-    currentPatient = app.getPatientById(patientId);
-    if (!currentPatient) {
-        handleMissingPatient('Patient record not found.');
-        return;
+    
+    try {
+        currentPatient = await app.getPatientById(patientId);
+        if (!currentPatient) {
+            handleMissingPatient('Patient record not found.');
+            return;
+        }
+        renderPatientDetails(currentPatient);
+        await loadVisitNotes();
+        await loadLabResults();
+        await loadMedications();
+        attachActions();
+    } catch (error) {
+        console.error('Error loading patient data:', error);
+        handleMissingPatient('Error loading patient data. Please try again.');
     }
-    renderPatientDetails(currentPatient);
-    loadVisitNotes();
-    loadLabResults();
-    loadMedications();
-    attachActions();
 });
 
 function handleMissingPatient(message) {
@@ -240,112 +246,127 @@ function renderPatientDetails(patient) {
 
     document.getElementById('patientName').textContent = `${patient.firstName || ''} ${patient.lastName || ''}`.trim() || 'Unknown Patient';
     document.getElementById('patientDemographics').textContent = patient.dateOfBirth
-        ? `DOB: ${app.formatDateShort(patient.dateOfBirth)}${patient.gender ? ` | ${patient.gender}` : ''}`
+        ? `DOB: ${api.formatDateShort(patient.dateOfBirth)}${patient.gender ? ` | ${patient.gender}` : ''}`
         : (patient.gender ? `Gender: ${patient.gender}` : 'DOB: —');
-    document.getElementById('patientMRN').textContent = `MRN: ${patient.id}`;
+    document.getElementById('patientMRN').textContent = `MRN: ${patient._id}`;
     document.getElementById('patientNextOfKin').textContent = patient.nextOfKinName
         ? `${patient.nextOfKinName} (${patient.nextOfKinRelationship || 'Relation unknown'}) • ${patient.nextOfKinContact || 'No contact provided'}`
         : 'No next of kin information provided';
     document.getElementById('patientAddressCard').textContent = patient.address || 'No address on file';
     document.getElementById('patientPhone').textContent = patient.phone || 'No phone on file';
     document.getElementById('patientEmail').textContent = patient.email || 'No email on file';
-    document.getElementById('patientRegistered').textContent = patient.registeredAt ? app.formatDate(patient.registeredAt) : '—';
+    document.getElementById('patientRegistered').textContent = patient.registeredAt ? api.formatDate(patient.registeredAt) : '—';
 
     document.getElementById('patientWeightStat').textContent = patient.weight ? `${patient.weight} kg` : '—';
     document.getElementById('patientHeightStat').textContent = patient.height ? `${patient.height} cm` : '—';
     document.getElementById('patientBloodTypeStat').textContent = patient.bloodType || '—';
-    document.getElementById('patientRegisteredStat').textContent = patient.registeredAt ? app.formatDateShort(patient.registeredAt) : '—';
+    document.getElementById('patientRegisteredStat').textContent = patient.registeredAt ? api.formatDateShort(patient.registeredAt) : '—';
 }
 
-function loadVisitNotes() {
-    const notes = app.getVisitNotesByPatient(patientId);
-    const container = document.getElementById('visitNotesTimeline');
-    const countLabel = document.getElementById('visitNotesCount');
+async function loadVisitNotes() {
+    try {
+        const notes = await app.getVisitNotesByPatient(patientId);
+        const container = document.getElementById('visitNotesTimeline');
+        const countLabel = document.getElementById('visitNotesCount');
 
-    if (!notes.length) {
-        countLabel.textContent = '0 notes';
-        container.innerHTML = '<li class="ml-6 text-gray-500 dark:text-gray-400">No visit notes yet.</li>';
-        return;
-    }
+        if (!notes.length) {
+            countLabel.textContent = '0 notes';
+            container.innerHTML = '<li class="ml-6 text-gray-500 dark:text-gray-400">No visit notes yet.</li>';
+            return;
+        }
 
-    countLabel.textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
-    container.innerHTML = notes
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        .map(note => `
-            <li class="mb-10 ml-6">
-                <span class="absolute -left-[10px] flex h-5 w-5 items-center justify-center rounded-full bg-primary ring-4 ring-white dark:ring-gray-800">
-                    <span class="material-symbols-outlined text-white text-sm">stethoscope</span>
-                </span>
-                <h3 class="flex items-center mb-1 text-lg font-semibold text-[#0d141b] dark:text-white">${note.assessment || 'Assessment'}</h3>
-                <time class="block mb-2 text-sm font-normal leading-none text-gray-400 dark:text-gray-500">${app.formatDate(note.createdAt)} - ${note.doctorName || 'Attending'}</time>
-                <p class="mb-2 text-sm text-gray-500 dark:text-gray-400"><strong>Next Steps:</strong> ${note.nextSteps || '—'}</p>
-            </li>
-        `)
-        .join('');
-}
-
-function loadLabResults() {
-    const list = document.getElementById('labResultsList');
-    const requests = app.getLabRequestsByPatient(patientId);
-
-    if (!requests.length) {
-        list.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400">No lab activity yet.</p>';
-        return;
-    }
-
-    list.innerHTML = requests
-        .sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt))
-        .map(req => `
-            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <p class="font-semibold text-[#0d141b] dark:text-white">${req.tests.join(', ')}</p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Requested: ${app.formatDate(req.requestedAt)}</p>
-                    </div>
-                    <span class="text-xs font-semibold px-2 py-1 rounded-full ${
-                        req.status === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' :
-                        req.status === 'pending' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
-                        'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
-                    }">
-                        ${req.status}
+        countLabel.textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+        container.innerHTML = notes
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+            .map(note => `
+                <li class="mb-10 ml-6">
+                    <span class="absolute -left-[10px] flex h-5 w-5 items-center justify-center rounded-full bg-primary ring-4 ring-white dark:ring-gray-800">
+                        <span class="material-symbols-outlined text-white text-sm">stethoscope</span>
                     </span>
-                </div>
-                ${req.results ? `<pre class="mt-3 text-sm bg-gray-50 dark:bg-gray-900/50 p-3 rounded">${JSON.stringify(req.results, null, 2)}</pre>` : '<p class="mt-3 text-sm text-gray-500 dark:text-gray-400">Results pending</p>'}
-            </div>
-        `)
-        .join('');
+                    <h3 class="flex items-center mb-1 text-lg font-semibold text-[#0d141b] dark:text-white">${note.assessment || 'Assessment'}</h3>
+                    <time class="block mb-2 text-sm font-normal leading-none text-gray-400 dark:text-gray-500">${api.formatDate(note.createdAt)} - ${note.doctorName || 'Attending'}</time>
+                    <p class="mb-2 text-sm text-gray-500 dark:text-gray-400"><strong>Next Steps:</strong> ${note.nextSteps || '—'}</p>
+                </li>
+            `)
+            .join('');
+    } catch (error) {
+        console.error('Error loading visit notes:', error);
+        document.getElementById('visitNotesTimeline').innerHTML = '<li class="ml-6 text-red-500">Error loading visit notes</li>';
+    }
 }
 
-function loadMedications() {
-    const list = document.getElementById('medicationsList');
-    const prescriptions = app.getPrescriptionsByPatient(patientId);
+async function loadLabResults() {
+    try {
+        const list = document.getElementById('labResultsList');
+        const requests = await app.getLabRequestsByPatient(patientId);
 
-    if (!prescriptions.length) {
-        list.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400">No prescriptions yet.</p>';
-        return;
-    }
+        if (!requests.length) {
+            list.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400">No lab activity yet.</p>';
+            return;
+        }
 
-    list.innerHTML = prescriptions
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        .map(pres => `
-            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <p class="font-semibold text-[#0d141b] dark:text-white">${pres.medication}</p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">${pres.dosage} • ${pres.frequency} • ${pres.duration}</p>
-                        ${pres.notes ? `<p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${pres.notes}</p>` : ''}
+        list.innerHTML = requests
+            .sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt))
+            .map(req => `
+                <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="font-semibold text-[#0d141b] dark:text-white">${req.tests.join(', ')}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Requested: ${api.formatDate(req.requestedAt)}</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full ${
+                            req.status === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' :
+                            req.status === 'pending' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
+                            'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
+                        }">
+                            ${req.status}
+                        </span>
                     </div>
-                    <span class="text-xs font-semibold px-2 py-1 rounded-full ${
-                        pres.status === 'filled' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
-                    }">
-                        ${pres.status}
-                    </span>
+                    ${req.results ? `<pre class="mt-3 text-sm bg-gray-50 dark:bg-gray-900/50 p-3 rounded">${JSON.stringify(req.results, null, 2)}</pre>` : '<p class="mt-3 text-sm text-gray-500 dark:text-gray-400">Results pending</p>'}
                 </div>
-                ${pres.pharmacyNotes ? `<p class="mt-3 text-sm text-emerald-600 dark:text-emerald-300">Pharmacy: ${pres.pharmacyNotes}</p>` : ''}
-            </div>
-        `)
-        .join('');
+            `)
+            .join('');
+    } catch (error) {
+        console.error('Error loading lab results:', error);
+        document.getElementById('labResultsList').innerHTML = '<p class="text-sm text-red-500">Error loading lab results</p>';
+    }
+}
+
+async function loadMedications() {
+    try {
+        const list = document.getElementById('medicationsList');
+        const prescriptions = await app.getPrescriptionsByPatient(patientId);
+
+        if (!prescriptions.length) {
+            list.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400">No prescriptions yet.</p>';
+            return;
+        }
+
+        list.innerHTML = prescriptions
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+            .map(pres => `
+                <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="font-semibold text-[#0d141b] dark:text-white">${pres.medication}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">${pres.dosage} • ${pres.frequency} • ${pres.duration}</p>
+                            ${pres.notes ? `<p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${pres.notes}</p>` : ''}
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full ${
+                            pres.status === 'filled' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                        }">
+                            ${pres.status}
+                        </span>
+                    </div>
+                    ${pres.pharmacyNotes ? `<p class="mt-3 text-sm text-emerald-600 dark:text-emerald-300">Pharmacy: ${pres.pharmacyNotes}</p>` : ''}
+                </div>
+            `)
+            .join('');
+    } catch (error) {
+        console.error('Error loading medications:', error);
+        document.getElementById('medicationsList').innerHTML = '<p class="text-sm text-red-500">Error loading medications</p>';
+    }
 }
 
 function attachActions() {
@@ -363,7 +384,7 @@ function attachActions() {
     document.getElementById('finalizeNoteBtn').addEventListener('click', finalizeVisitNote);
 }
 
-function finalizeVisitNote() {
+async function finalizeVisitNote() {
     const assessmentInput = document.getElementById('assessment');
     const nextStepsSelect = document.getElementById('next-steps');
     const assessment = assessmentInput.value.trim();
@@ -378,13 +399,18 @@ function finalizeVisitNote() {
         return;
     }
 
-    app.saveVisitNote(patientId, assessment, nextSteps);
-    app.createNotification(`Visit note saved for ${currentPatient.firstName || 'patient'}`, 'success');
+    try {
+        await app.saveVisitNote(patientId, assessment, nextSteps);
+        app.createNotification(`Visit note saved for ${currentPatient.firstName || 'patient'}`, 'success');
 
-    assessmentInput.value = '';
-    nextStepsSelect.value = 'Select an option';
-    showNotification('Visit note saved successfully!', 'success');
-    loadVisitNotes();
+        assessmentInput.value = '';
+        nextStepsSelect.value = 'Select an option';
+        showNotification('Visit note saved successfully!', 'success');
+        await loadVisitNotes();
+    } catch (error) {
+        console.error('Error saving visit note:', error);
+        showNotification('Error saving visit note. Please try again.', 'error');
+    }
 }
 </script>
 </body></html>

@@ -258,21 +258,21 @@
 </main>
 </div>
 
-<script src="js/app.js"></script>
+<script src="js/api.js"></script>
 <script>
 let currentPatientId = null;
 let isLabTechnician = false;
 
 // Check if this is lab technician view or doctor view
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     const urlParams = new URLSearchParams(window.location.search);
     currentPatientId = urlParams.get('patientId');
     isLabTechnician = !currentPatientId; // If no patientId, assume lab technician view
     
     if (isLabTechnician) {
-        loadPendingLabRequests();
+        await loadPendingLabRequests();
     } else {
-        loadPatientLabHistory();
+        await loadPatientLabHistory();
         setupLabRequestForm();
     }
 });
@@ -281,16 +281,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function setupLabRequestForm() {
     if (!currentPatientId) return;
     
-    const patient = app.getPatientById(currentPatientId);
-    if (patient) {
-        // Update patient info display
-        const patientNameEl = document.querySelector('p.text-2xl');
-        if (patientNameEl) {
-            patientNameEl.textContent = `${patient.firstName} ${patient.lastName}`;
-        }
-    }
-    
-    document.getElementById('submitLabRequest').addEventListener('click', function() {
+    document.getElementById('submitLabRequest').addEventListener('click', async function() {
         const selectedTests = [];
         document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
             selectedTests.push(cb.parentElement.textContent.trim());
@@ -301,143 +292,180 @@ function setupLabRequestForm() {
             return;
         }
         
-        const notes = document.getElementById('doctors-notes').value;
+        const notes = document.getElementById('doctors-notes')?.value || '';
         
-        // Create lab request
-        const request = app.createLabRequest(currentPatientId, selectedTests, notes);
-        
-        // Create notification
-        app.createNotification(`Lab request submitted: ${selectedTests.join(', ')}`, 'info');
-        
-        showNotification('Lab request submitted successfully!', 'success');
-        
-        // Clear form
-        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-        document.getElementById('doctors-notes').value = '';
-        
-        // Reload history
-        setTimeout(() => {
-            loadPatientLabHistory();
-        }, 500);
+        try {
+            // Create lab request
+            await app.createLabRequest(currentPatientId, selectedTests, notes);
+            
+            // Create notification
+            app.createNotification(`Lab request submitted: ${selectedTests.join(', ')}`, 'info');
+            
+            showNotification('Lab request submitted successfully!', 'success');
+            
+            // Clear form
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            const notesEl = document.getElementById('doctors-notes');
+            if (notesEl) notesEl.value = '';
+            
+            // Reload history
+            setTimeout(() => {
+                loadPatientLabHistory();
+            }, 500);
+        } catch (error) {
+            console.error('Error creating lab request:', error);
+            showNotification('Error submitting lab request. Please try again.', 'error');
+        }
     });
 }
 
 // Load patient lab history (doctor view)
-function loadPatientLabHistory() {
+async function loadPatientLabHistory() {
     if (!currentPatientId) return;
     
-    const requests = app.getLabRequestsByPatient(currentPatientId);
-    const tbody = document.querySelector('tbody');
-    
-    if (requests.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No lab requests yet</td></tr>';
-        return;
-    }
-    
-    tbody.innerHTML = requests.map(req => {
-        const statusClass = req.status === 'completed' ? 'bg-success/20 text-success' :
-                           req.status === 'pending' ? 'bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-300' :
-                           'bg-warning/20 text-yellow-800 dark:text-yellow-300';
+    try {
+        const requests = await app.getLabRequestsByPatient(currentPatientId);
+        const tbody = document.querySelector('tbody');
         
-        return `
-            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                <td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white">${req.tests.join(', ')}</td>
-                <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${app.formatDateShort(req.requestedAt)}</td>
-                <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">${req.status}</span>
-                </td>
-                <td class="px-6 py-4 text-right">
-                    ${req.status === 'completed' ? 
-                        `<button onclick="viewResults('${req.id}')" class="font-bold text-primary hover:underline text-sm flex items-center gap-1 justify-end">
-                            <span class="material-symbols-outlined text-base">visibility</span>
-                            <span>View Results</span>
-                        </button>` :
-                        req.status === 'pending' ?
-                        `<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Pending</button>` :
-                        `<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Details</button>`
-                    }
-                </td>
-            </tr>
-        `;
-    }).join('');
+        if (!tbody) return;
+        
+        if (requests.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No lab requests yet</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = requests.map(req => {
+            const statusClass = req.status === 'completed' ? 'bg-success/20 text-success' :
+                               req.status === 'pending' ? 'bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-300' :
+                               'bg-warning/20 text-yellow-800 dark:text-yellow-300';
+            
+            return `
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white">${req.tests.join(', ')}</td>
+                    <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${api.formatDateShort(req.requestedAt)}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">${req.status}</span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        ${req.status === 'completed' ? 
+                            `<button onclick="viewResults('${req._id}')" class="font-bold text-primary hover:underline text-sm flex items-center gap-1 justify-end">
+                                <span class="material-symbols-outlined text-base">visibility</span>
+                                <span>View Results</span>
+                            </button>` :
+                            req.status === 'pending' ?
+                            `<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Pending</button>` :
+                            `<button class="font-medium text-gray-500 dark:text-gray-400 text-sm cursor-not-allowed">Details</button>`
+                        }
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (error) {
+        console.error('Error loading lab history:', error);
+        const tbody = document.querySelector('tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-red-500">Error loading lab requests</td></tr>';
+    }
 }
 
 // View results
-function viewResults(requestId) {
-    const request = app.getLabRequests().find(r => r.id === requestId);
-    if (request && request.results) {
-        alert('Lab Results:\n\n' + JSON.stringify(request.results, null, 2));
+async function viewResults(requestId) {
+    try {
+        const request = await api.getLabRequestById(requestId);
+        if (request && request.results) {
+            alert('Lab Results:\n\n' + JSON.stringify(request.results, null, 2));
+        }
+    } catch (error) {
+        console.error('Error viewing results:', error);
+        showNotification('Error loading results', 'error');
     }
 }
 
 // Load pending lab requests (lab technician view)
-function loadPendingLabRequests() {
-    const requests = app.getLabRequests();
-    const pendingRequests = requests.filter(r => r.status === 'pending');
-    
-    // Update the page to show pending requests for lab technician
-    const container = document.querySelector('.lg:col-span-2');
-    if (container) {
-        container.innerHTML = `
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-                <h2 class="text-[#0d141b] dark:text-white text-xl font-bold">Pending Lab Requests</h2>
-            </div>
-            <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-gray-50 dark:bg-gray-900/50 text-xs text-[#6C757D] dark:text-gray-400 uppercase tracking-wider">
-                        <tr>
-                            <th class="px-6 py-3 font-medium" scope="col">Patient</th>
-                            <th class="px-6 py-3 font-medium" scope="col">Tests</th>
-                            <th class="px-6 py-3 font-medium" scope="col">Requested</th>
-                            <th class="px-6 py-3 font-medium text-right" scope="col">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                        ${pendingRequests.length === 0 ? 
-                            '<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No pending requests</td></tr>' :
-                            pendingRequests.map(req => {
-                                const patient = app.getPatientById(req.patientId);
-                                return `
+async function loadPendingLabRequests() {
+    try {
+        const requests = await app.getPendingLabRequests();
+        
+        // Update the page to show pending requests for lab technician
+        const container = document.querySelector('.lg:col-span-2');
+        if (container) {
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                    <h2 class="text-[#0d141b] dark:text-white text-xl font-bold">Pending Lab Requests</h2>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 dark:bg-gray-900/50 text-xs text-[#6C757D] dark:text-gray-400 uppercase tracking-wider">
+                            <tr>
+                                <th class="px-6 py-3 font-medium" scope="col">Patient</th>
+                                <th class="px-6 py-3 font-medium" scope="col">Tests</th>
+                                <th class="px-6 py-3 font-medium" scope="col">Requested</th>
+                                <th class="px-6 py-3 font-medium" scope="col">Equipment</th>
+                                <th class="px-6 py-3 font-medium text-right" scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            ${requests.length === 0 ? 
+                                '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No pending requests</td></tr>' :
+                                requests.map(req => `
                                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                                         <td class="px-6 py-4 font-medium text-[#0d141b] dark:text-white">
-                                            ${patient ? `${patient.firstName} ${patient.lastName}` : 'Unknown'}
+                                            ${req.patientId?.firstName || 'Unknown'} ${req.patientId?.lastName || ''}
                                         </td>
                                         <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${req.tests.join(', ')}</td>
-                                        <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${app.formatDateShort(req.requestedAt)}</td>
+                                        <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${api.formatDateShort(req.requestedAt)}</td>
+                                        <td class="px-6 py-4 text-[#6C757D] dark:text-gray-400">${req.equipmentUsed?.join(', ') || '-'}</td>
                                         <td class="px-6 py-4 text-right">
-                                            <button onclick="enterResults('${req.id}')" class="font-bold text-primary hover:underline text-sm">
+                                            <button onclick="enterResults('${req._id}')" class="font-bold text-primary hover:underline text-sm">
                                                 Enter Results
                                             </button>
                                         </td>
                                     </tr>
-                                `;
-                            }).join('')
-                        }
-                    </tbody>
-                </table>
-            </div>
-        `;
+                                `).join('')
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error loading pending lab requests:', error);
+        const container = document.querySelector('.lg:col-span-2');
+        if (container) container.innerHTML = '<div class="text-red-500">Error loading pending requests</div>';
     }
 }
 
 // Enter lab results
-function enterResults(requestId) {
-    const request = app.getLabRequests().find(r => r.id === requestId);
-    if (!request) return;
-    
-    const results = {};
-    request.tests.forEach(test => {
-        const result = prompt(`Enter result for ${test}:`);
-        if (result) {
-            results[test] = result;
+async function enterResults(requestId) {
+    try {
+        const request = await api.getLabRequestById(requestId);
+        if (!request) return;
+        
+        const results = {};
+        const equipmentUsed = [];
+        
+        // Collect test results
+        for (const test of request.tests) {
+            const result = prompt(`Enter result for ${test}:`);
+            if (result !== null) {
+                results[test] = result;
+            }
         }
-    });
-    
-    if (Object.keys(results).length > 0) {
-        app.updateLabResults(requestId, results);
-        app.createNotification(`Lab results entered for ${request.tests.join(', ')}`, 'success');
-        showNotification('Lab results saved successfully!', 'success');
-        loadPendingLabRequests();
+        
+        // Ask for equipment used
+        const equipment = prompt('Equipment used (comma-separated):');
+        if (equipment) {
+            equipmentUsed.push(...equipment.split(',').map(e => e.trim()));
+        }
+        
+        if (Object.keys(results).length > 0) {
+            await app.updateLabResults(requestId, results, equipmentUsed);
+            app.createNotification(`Lab results entered for ${request.tests.join(', ')}`, 'success');
+            showNotification('Lab results saved successfully!', 'success');
+            loadPendingLabRequests();
+        }
+    } catch (error) {
+        console.error('Error entering lab results:', error);
+        showNotification('Error saving lab results. Please try again.', 'error');
     }
 }
 

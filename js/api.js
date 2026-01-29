@@ -28,7 +28,10 @@ class ClinicAPI {
       const data = await response.json();
       
       if (!response.ok) {
-        throw new Error(data.error || 'API request failed');
+        const err = new Error(data.error || 'API request failed');
+        err.status = response.status;
+        err.data = data;
+        throw err;
       }
       
       return data;

@@ -200,11 +200,48 @@
 </footer>
 </div>
 </main>
-</div>
+<!-- Success/Error Modal -->
+<div id="notificationModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white dark:bg-slate-900 rounded-xl shadow-lg p-8 max-w-md w-full mx-4">
+    <div class="flex justify-center mb-4">
+      <span id="modalIcon" class="material-symbols-outlined text-5xl text-green-500"></span>
+    </div>
+    <h2 id="modalTitle" class="text-2xl font-bold text-center text-slate-900 dark:text-slate-100 mb-2">Success</h2>
+    <p id="modalMessage" class="text-center text-slate-600 dark:text-slate-400 mb-6">Patient registered successfully!</p>
+    <button id="modalCloseBtn" class="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-blue-600 transition-colors">
+      Close
+    </button>
+  </div>
 </div>
 
 <script src="js/api.js"></script>
 <script>
+// API client is initialized in `js/api.js` (global `api`). Do not redeclare here.
+
+// Modal functions
+function showNotificationModal(title, message, icon = 'check_circle') {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMessage').textContent = message;
+  document.getElementById('modalIcon').textContent = icon;
+  
+  // Change icon color based on type
+  const modalIcon = document.getElementById('modalIcon');
+  modalIcon.classList.remove('text-green-500', 'text-red-500', 'text-yellow-500');
+  if (icon === 'error') {
+    modalIcon.classList.add('text-red-500');
+  } else if (icon === 'warning') {
+    modalIcon.classList.add('text-yellow-500');
+  } else {
+    modalIcon.classList.add('text-green-500');
+  }
+  
+  document.getElementById('notificationModal').classList.remove('hidden');
+}
+
+function closeNotificationModal() {
+  document.getElementById('notificationModal').classList.add('hidden');
+}
+
 // Show/hide ID field based on patient type
 document.getElementById('patientType').addEventListener('change', function() {
     const patientType = this.value;
@@ -267,36 +304,57 @@ document.getElementById('registerBtn').addEventListener('click', async function(
     if (!formData.firstName || !formData.lastName || !formData.dateOfBirth || 
         !formData.gender || !formData.phone || !formData.address || !formData.patientType ||
         !formData.nextOfKinName || !formData.nextOfKinRelationship || !formData.nextOfKinContact) {
-        showNotification('Please fill in all required fields', 'error');
+        showNotificationModal('Validation Error', 'Please fill in all required fields', 'warning');
         return;
     }
     
     // Validate ID field based on patient type
     if (!idNumber) {
-        showNotification('Please enter the required ID number', 'error');
+        showNotificationModal('Validation Error', 'Please enter the required ID number', 'warning');
         return;
     }
     
     try {
+        // Disable button to prevent double submission
+        const registerBtn = document.getElementById('registerBtn');
+        registerBtn.disabled = true;
+        registerBtn.textContent = 'Registering...';
+        
         // Register patient via API
-        const patient = await app.registerPatient(formData);
+        const patient = await api.registerPatient(formData);
         
-        // Create notification
-        app.createNotification(`New patient registered: ${formData.firstName} ${formData.lastName}`, 'info');
-        
-        // Show success message
-        showNotification('Patient registered successfully!', 'success');
+        // Show success modal
+        showNotificationModal('Success', `Patient ${formData.firstName} ${formData.lastName} registered successfully!`, 'check_circle');
         
         // Clear form
-        document.querySelector('form').reset();
+        const form = document.querySelector('form');
+        if (form) form.reset();
         document.getElementById('idFieldLabel').classList.add('hidden');
         
-        // Redirect to nurse dashboard after 1.5 seconds
-        setTimeout(() => {
+        // Handle modal close button
+        document.getElementById('modalCloseBtn').onclick = function() {
+            closeNotificationModal();
+            // Redirect to nurse dashboard
             window.location.href = 'nurse-darshboard.html';
-        }, 1500);
+        };
+        
     } catch (error) {
-        showNotification(error.message || 'Error registering patient. Please try again.', 'error');
+        // Show detailed error (status + message) for debugging
+        const statusText = error.status ? ` (status: ${error.status})` : '';
+        const serverMsg = error.data && error.data.error ? ` — ${error.data.error}` : '';
+        showNotificationModal('Error', (error.message || 'Error registering patient. Please try again.') + statusText + serverMsg, 'error');
+
+        // Re-enable button on error
+        const registerBtn = document.getElementById('registerBtn');
+        registerBtn.disabled = false;
+        registerBtn.textContent = 'Register Patient';
+    }
+});
+
+// Close modal when clicking outside of it
+document.getElementById('notificationModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeNotificationModal();
     }
 });
 </script>

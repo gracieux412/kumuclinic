@@ -28,7 +28,10 @@ class ClinicAPI {
       const data = await response.json();
       
       if (!response.ok) {
-        throw new Error(data.error || 'API request failed');
+        const err = new Error(data.error || 'API request failed');
+        err.status = response.status;
+        err.data = data;
+        throw err;
       }
       
       return data;
@@ -182,6 +185,13 @@ class ClinicAPI {
 
 // Initialize global API instance
 const api = new ClinicAPI();
+
+// Notification helper function (global for all pages)
+function showNotification(message, type = 'info') {
+  console.log(`[${type.toUpperCase()}] ${message}`);
+  // You can enhance this with a toast notification UI if needed
+  // For now, console logging is sufficient for development
+}
 
 // Compatibility layer for existing code
 const app = {

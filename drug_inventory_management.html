@@ -202,14 +202,179 @@
 <!-- Pagination -->
 <nav aria-label="Pagination" class="flex items-center justify-between border-t border-border-light dark:border-border-dark px-4 py-3 sm:px-6">
 <div class="hidden sm:block">
-<p class="text-sm text-text-light/70 dark:text-text-dark/70">Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">97</span> results</p>
-</div>
-<div class="flex flex-1 justify-between sm:justify-end">
-<a class="relative inline-flex items-center rounded-md border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark px-4 py-2 text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:bg-background-light dark:hover:bg-background-dark" href="#">Previous</a>
-<a class="relative ml-3 inline-flex items-center rounded-md border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark px-4 py-2 text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:bg-background-light dark:hover:bg-background-dark" href="#">Next</a>
+<p class="text-sm text-text-light/70 dark:text-text-dark/70">Showing inventory items</p>
 </div>
 </nav>
 </div>
 </main>
 </div>
+
+<script src="js/api.js"></script>
+<script>
+let allInventory = [];
+
+// Load inventory on page load
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadInventory();
+    setupEventListeners();
+});
+
+async function loadInventory() {
+    try {
+        // Load all inventory
+        allInventory = await app.getInventory();
+        
+        // Also load low stock items
+        const lowStockItems = await api.getLowStockItems();
+        
+        // Update low stock alert banner if items found
+        const alertBanner = document.querySelector('.rounded-lg.border.border-warning');
+        if (lowStockItems && lowStockItems.length > 0) {
+            const alertText = alertBanner.querySelector('p:last-of-type');
+            if (alertText) {
+                alertText.textContent = `${lowStockItems.length} medications are below the reorder threshold.`;
+            }
+        }
+        
+        renderInventoryTable();
+    } catch (error) {
+        console.error('Error loading inventory:', error);
+        showNotification('Error loading inventory. Please try again.', 'error');
+    }
+}
+
+function renderInventoryTable() {
+    const tbody = document.querySelector('tbody');
+    const searchTerm = document.querySelector('input[placeholder*="Search"]')?.value.toLowerCase() || '';
+    const categoryFilter = document.querySelector('button:has(p:contains("Sort"))')?.dataset.category || '';
+    
+    let filteredInventory = allInventory;
+    
+    // Apply search filter
+    if (searchTerm) {
+        filteredInventory = filteredInventory.filter(item =>
+            item.name.toLowerCase().includes(searchTerm) ||
+            item.code.toLowerCase().includes(searchTerm)
+        );
+    }
+    
+    // Clear and rebuild table
+    tbody.innerHTML = filteredInventory.map(item => {
+        let statusClass = 'bg-success/10 text-success';
+        let statusText = 'In Stock';
+        
+        if (item.stock === 0) {
+            statusClass = 'bg-danger/10 text-danger';
+            statusText = 'Out of Stock';
+        } else if (item.stock <= item.minimumStock) {
+            statusClass = 'bg-warning/10 text-warning';
+            statusText = 'Low Stock';
+        }
+        
+        return `
+            <tr>
+                <td class="whitespace-nowrap py-4 pl-4 pr-3 sm:pl-6"><input class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+                <td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">
+                    <div class="font-medium">${item.name}</div>
+                    <div class="text-xs text-text-light/60 dark:text-text-dark/60">ID: ${item.code}</div>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">${item.stock} Units</td>
+                <td class="whitespace-nowrap px-3 py-4">
+                    <span class="inline-flex items-center rounded-full ${statusClass} px-2.5 py-0.5 text-xs font-medium">${statusText}</span>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">${item.supplier || '-'}</td>
+                <td class="whitespace-nowrap px-3 py-4 text-text-light dark:text-text-dark">${item.expirationDate ? api.formatDateShort(item.expirationDate) : '-'}</td>
+                <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right sm:pr-6">
+                    <div class="flex items-center justify-end gap-2">
+                        <button onclick="editInventory('${item._id}')" class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">edit</span></button>
+                        <button onclick="viewInventoryDetails('${item._id}')" class="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-background-light dark:hover:bg-background-dark text-text-light/70 dark:text-text-dark/70 hover:text-primary"><span class="material-symbols-outlined text-xl">visibility</span></button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    if (filteredInventory.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">No inventory items found</td></tr>';
+    }
+}
+
+function setupEventListeners() {
+    // Search functionality
+    const searchInput = document.querySelector('input[placeholder*="Search"]');
+    if (searchInput) {
+        searchInput.addEventListener('input', renderInventoryTable);
+    }
+    
+    // Category filter
+    const categoryButton = document.querySelector('button:has(p:contains("Sort"))');
+    if (categoryButton) {
+        categoryButton.addEventListener('click', function() {
+            const category = prompt('Enter category to filter (or leave blank for all):');
+            if (category !== null) {
+                if (category.trim()) {
+                    this.dataset.category = category;
+                    this.querySelector('p').textContent = `Category: ${category}`;
+                } else {
+                    delete this.dataset.category;
+                    this.querySelector('p').textContent = 'Sort by: Name (A-Z)';
+                }
+                renderInventoryTable();
+            }
+        });
+    }
+}
+
+async function editInventory(itemId) {
+    try {
+        const item = await api.getInventoryItemById(itemId);
+        if (!item) {
+            showNotification('Item not found', 'error');
+            return;
+        }
+        
+        const newStock = prompt(`Update stock for ${item.name} (current: ${item.stock}):`, item.stock.toString());
+        if (newStock !== null && newStock !== '' && !isNaN(newStock)) {
+            const quantity = parseInt(newStock) - item.stock;
+            await app.updateInventory(itemId, -quantity); // Negative because updateInventory subtracts
+            
+            app.createNotification(`Inventory updated: ${item.name}`, 'success');
+            showNotification('Inventory updated successfully!', 'success');
+            await loadInventory();
+        }
+    } catch (error) {
+        console.error('Error updating inventory:', error);
+        showNotification('Error updating inventory. Please try again.', 'error');
+    }
+}
+
+async function viewInventoryDetails(itemId) {
+    try {
+        const item = await api.getInventoryItemById(itemId);
+        if (!item) {
+            showNotification('Item not found', 'error');
+            return;
+        }
+        
+        const details = `
+Medication: ${item.name}
+Code: ${item.code}
+Current Stock: ${item.stock} Units
+Minimum Stock: ${item.minimumStock} Units
+Supplier: ${item.supplier || '-'}
+Expiration Date: ${item.expirationDate ? api.formatDateShort(item.expirationDate) : '-'}
+Last Updated: ${api.formatDate(item.updatedAt || item.createdAt)}
+        `;
+        
+        alert(details);
+    } catch (error) {
+        console.error('Error loading item details:', error);
+        showNotification('Error loading details. Please try again.', 'error');
+    }
+}
+
+// Make functions available globally
+window.editInventory = editInventory;
+window.viewInventoryDetails = viewInventoryDetails;
+</script>
 </body></html>
